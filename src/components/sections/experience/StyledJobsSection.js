@@ -5,20 +5,14 @@ const StyledJobsSection = styled.section`
   position: relative;
   width: 100%;
   padding: 0;
-  margin: 0 auto 32px;
+  margin: 0;
 
   .inner {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     position: relative;
     width: 100%;
-  }
-
-  @media (max-width: 768px) {
-    max-width: 100%;
-    width: 100%;
-    margin-bottom: 24px;
   }
 `
 

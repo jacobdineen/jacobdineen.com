@@ -1,66 +1,85 @@
 import styled from "styled-components"
 
-const EntryListItem = styled.div`
+// Hairline-divided editorial row for Education and Experience entries.
+const EntryListItem = styled.article`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
   text-align: left;
-  padding: 16px 20px;
-  border-radius: 8px;
-  border: 1px solid
-    ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
+  padding: 20px 0 20px 14px;
+  border-bottom: 1px solid
+    ${({ theme }) => theme.colors[theme.mode].borderSubtle};
+  border-left: 2px solid transparent;
   background: transparent;
-  color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-  transition: border-color 0.1s ease;
+  color: ${({ theme }) => theme.colors[theme.mode].text};
+  transition: border-left-color 0.16s ease;
+
+  &:first-child {
+    padding-top: 8px;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
 
   &:hover {
-    border-color: ${({ theme }) =>
-      theme.mode === "light" ? "#a1a1a6" : "#424245"};
+    border-left-color: ${({ theme }) => theme.colors[theme.mode].accent};
+  }
+
+  .entry-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
   }
 
   .title {
     display: block;
     font-family: var(--font-serif);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     font-weight: 500;
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+    color: ${({ theme }) => theme.colors[theme.mode].text};
     line-height: 1.3;
     letter-spacing: -0.015em;
-    margin-bottom: 4px;
     font-optical-sizing: auto;
   }
 
   .subtitle {
-    font-size: 0.8rem;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    margin-bottom: 6px;
+    font-size: 0.86rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    margin-bottom: 8px;
   }
 
   .meta {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-    font-size: 0.75rem;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
 
     .chip {
-      border: 1px solid
-        ${({ theme }) => (theme.mode === "light" ? "#d2d2d7" : "#2d2d2d")};
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+      color: ${({ theme }) => theme.colors[theme.mode].textMuted};
       font-family: var(--font-mono);
-      font-size: 0.68rem;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: transparent;
+      font-size: 0.7rem;
+    }
+
+    .chip + .chip::before {
+      content: "·";
+      margin-right: 8px;
+      opacity: 0.6;
     }
   }
 
   .body {
     width: 100%;
     margin-top: 4px;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
 
     &.collapsed li:nth-of-type(n + 3) {
       display: none;
@@ -74,45 +93,40 @@ const EntryListItem = styled.div`
 
     li {
       position: relative;
-      padding: 2px 0 2px 16px;
-      font-size: 0.8rem;
-      line-height: 1.55;
+      padding: 3px 0 3px 16px;
+      font-size: 0.86rem;
+      line-height: 1.6;
 
       &:before {
-        content: "";
+        content: "–";
         position: absolute;
-        left: 4px;
-        top: 12px;
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: ${({ theme }) =>
-          theme.mode === "light" ? "#d2d2d7" : "#6e6e73"};
+        left: 0;
+        top: 3px;
+        color: ${({ theme }) => theme.colors[theme.mode].textMuted};
       }
     }
 
     p {
-      font-size: 0.8rem;
-      line-height: 1.55;
+      font-size: 0.86rem;
+      line-height: 1.6;
       margin: 6px 0;
     }
 
     a {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-      text-decoration: none;
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
       font-weight: 500;
 
       &:hover {
-        color: #0077ed;
-      }
-
-      &:after {
-        display: none;
+        color: ${({ theme }) => theme.colors[theme.mode].accentHover};
       }
     }
 
     strong {
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+      color: ${({ theme }) => theme.colors[theme.mode].text};
+      font-weight: 500;
     }
   }
 
@@ -128,11 +142,11 @@ const EntryListItem = styled.div`
     gap: 4px;
     background: none;
     border: none;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    font-size: 0.74rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+    font-size: 0.72rem;
     font-family: var(--font-mono);
     cursor: pointer;
-    padding: 0;
+    padding: 2px 0;
     margin-top: 8px;
     transition: color 0.15s ease;
 
@@ -143,7 +157,7 @@ const EntryListItem = styled.div`
     }
 
     &:hover {
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
   }
 
@@ -153,17 +167,17 @@ const EntryListItem = styled.div`
   }
 
   .coursework-list {
-    font-size: 0.74rem;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    line-height: 1.7;
-    margin-top: 8px;
+    font-size: 0.78rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    line-height: 1.65;
+    margin-top: 6px;
   }
 
   @media (max-width: 768px) {
-    padding: 14px 16px;
+    padding: 16px 0 16px 10px;
 
     .title {
-      font-size: 0.98rem;
+      font-size: 1rem;
     }
   }
 `

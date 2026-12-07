@@ -36,8 +36,8 @@ module.exports = {
         name: "Jacob Dineen",
         short_name: "Jacob Dineen",
         start_url: "/",
-        background_color: "#000000",
-        theme_color: "#000000",
+        background_color: "#faf8f4",
+        theme_color: "#faf8f4",
         // Seo sets the page's theme-color (and Layout keeps it in step
         // with the light/dark toggle); don't add a second one.
         theme_color_in_head: false,

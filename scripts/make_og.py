@@ -15,15 +15,16 @@ FONTS = os.path.join(ROOT, "scripts", "fonts")
 W, H = 1200, 630
 PAD = 64
 
-BG = (245, 245, 247)
-INK = (29, 29, 31)
-MUTED = (110, 110, 115)
-LINE = (220, 220, 226)
+BG = (250, 248, 244)
+INK = (26, 25, 23)
+MUTED = (90, 86, 79)
+LINE = (220, 213, 201)
+ACCENT = (158, 66, 41)
 TIERS = {
-    "tier-top": ((0, 88, 176), (238, 245, 253), (179, 212, 245)),
-    "tier-conf": ((47, 107, 58), (241, 248, 242), (191, 220, 196)),
-    "tier-ws": ((138, 90, 0), (253, 247, 236), (236, 211, 164)),
-    "tier-pre": ((110, 110, 115), (245, 245, 247), (180, 180, 186)),
+    "tier-top": ((43, 85, 128), (240, 244, 248), (186, 204, 222)),
+    "tier-conf": ((42, 98, 88), (240, 246, 244), (182, 212, 206)),
+    "tier-ws": ((125, 88, 24), (249, 246, 236), (222, 208, 174)),
+    "tier-pre": ((90, 86, 79), (250, 248, 244), (189, 180, 165)),
 }
 
 
@@ -113,7 +114,8 @@ def make_card(fm, teaser_path, out_path):
     text_w = 540 if has_fig else W - 2 * PAD
 
     mono = font("JetBrainsMono-Regular.ttf", 20)
-    d.text((PAD, PAD - 6), "JACOBDINEEN.COM", font=mono, fill=MUTED)
+    d.rectangle((PAD, PAD + 4, PAD + 26, PAD + 7), fill=ACCENT)
+    d.text((PAD + 38, PAD - 6), "JACOBDINEEN.COM", font=mono, fill=MUTED)
 
     title_top = PAD + 44
     tf, lines, lh = fit_title(d, fm["title"], text_w, 300)

@@ -100,7 +100,9 @@ const Seo = ({
           sameAs: [
             "https://github.com/jacobdineen",
             "https://www.linkedin.com/in/jacobdineen/",
+            "https://x.com/jakedineenasu",
             "https://scholar.google.com/citations?user=2sYaEtQAAAAJ",
+            "https://www.semanticscholar.org/author/Jacob-Dineen/1576998836",
             "https://orcid.org/0000-0002-0013-0740",
           ],
           alumniOf: [
@@ -111,6 +113,10 @@ const Seo = ({
             {
               "@type": "CollegeOrUniversity",
               name: "University of Virginia",
+            },
+            {
+              "@type": "CollegeOrUniversity",
+              name: "Syracuse University",
             },
           ],
           // Site-wide, not the current page's: on a paper page the page
@@ -126,9 +132,8 @@ const Seo = ({
         name="robots"
         content={noindex ? "noindex, follow" : "index, follow"}
       />
-      {/* The light theme's background; Layout swaps it when the theme
-          changes so the phone's browser bar matches the page. */}
-      <meta name="theme-color" content="#ffffff" />
+      {/* Warm archival paper background; Layout updates it when theme toggles. */}
+      <meta name="theme-color" content="#faf8f4" />
       {!noindex && <link rel="canonical" href={url} />}
       {children}
     </>

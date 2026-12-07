@@ -1,26 +1,26 @@
 import { css } from "styled-components"
 
-/* Apple-style primary button - filled with accent color */
+/* Editorial primary button — crisp ink or terracotta fill */
 const button = css`
-  color: #ffffff;
-  background-color: var(--green);
-  border: none;
-  border-radius: 980px; /* Apple's pill-shaped buttons */
+  color: #faf8f4;
+  background-color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--border-radius-sm);
   font-size: var(--fz-sm);
   font-family: var(--font-sans);
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
-  padding: 1rem 1.75rem;
+  padding: 0.85rem 1.5rem;
   transition: var(--transition);
 
   &:hover,
   &:focus-visible {
-    background-color: #0077ed;
-    transform: scale(1.02);
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
   }
   &:active {
-    transform: scale(0.98);
+    transform: translateY(1px);
   }
   &:after {
     display: none !important;
@@ -50,51 +50,34 @@ const mixins = {
 
     &:hover,
     &:focus-visible {
-      color: var(--green);
+      color: var(--accent);
     }
   `,
 
   inlineLink: css`
     display: inline-block;
     position: relative;
-    color: var(--green);
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
     transition: var(--transition);
 
     &:hover,
     &:focus-visible {
-      color: var(--green);
-      &:after {
-        width: 100%;
-      }
-      & > * {
-        color: var(--green) !important;
-        transition: var(--transition);
-      }
-    }
-    &:after {
-      content: "";
-      display: block;
-      width: 0;
-      height: 1px;
-      position: relative;
-      bottom: 0.37em;
-      background-color: var(--green);
-      opacity: 0.5;
-      @media (prefers-reduced-motion: no-preference) {
-        transition: var(--transition);
-      }
+      color: var(--accent-hover);
     }
   `,
 
   button,
 
-  /* Apple-style secondary/outline button */
   smallButton: css`
-    color: var(--green);
+    color: var(--accent);
     background-color: transparent;
-    border: 1px solid var(--green);
-    border-radius: 980px;
-    padding: 0.6rem 1.25rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--border-radius-sm);
+    padding: 0.55rem 1.1rem;
     font-size: var(--fz-xs);
     font-family: var(--font-sans);
     font-weight: 500;
@@ -104,11 +87,11 @@ const mixins = {
 
     &:hover,
     &:focus-visible {
-      background-color: var(--green);
-      color: #ffffff;
+      background-color: var(--accent);
+      color: #faf8f4;
     }
     &:active {
-      transform: scale(0.98);
+      transform: translateY(1px);
     }
     &:after {
       display: none !important;
@@ -116,11 +99,11 @@ const mixins = {
   `,
 
   bigButton: css`
-    color: #ffffff;
-    background-color: var(--green);
-    border: none;
-    border-radius: 980px;
-    padding: 1.25rem 2rem;
+    color: #faf8f4;
+    background-color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--border-radius-sm);
+    padding: 1rem 1.75rem;
     font-size: var(--fz-md);
     font-family: var(--font-sans);
     font-weight: 500;
@@ -130,26 +113,25 @@ const mixins = {
 
     &:hover,
     &:focus-visible {
-      background-color: #0077ed;
-      transform: scale(1.02);
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
     }
     &:active {
-      transform: scale(0.98);
+      transform: translateY(1px);
     }
     &:after {
       display: none !important;
     }
   `,
 
-  /* Apple-style subtle shadow */
   boxShadow: css`
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 10px rgba(26, 25, 23, 0.05);
     transition: var(--transition);
 
     &:hover,
     &:focus-visible {
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(26, 25, 23, 0.09);
+      transform: translateY(-1px);
     }
   `,
 

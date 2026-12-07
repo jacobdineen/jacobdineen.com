@@ -2,6 +2,8 @@ import React, { useMemo, useState, useEffect } from "react"
 import { graphql, Link, withPrefix } from "gatsby"
 import TransitionLink from "@utils/TransitionLink"
 import collaboratorLinks from "@utils/collaboratorLinks"
+import { canonicalKey } from "@utils/normalizeAuthor"
+import { getPubYear, formatPubMonthYear } from "@utils/formatDate"
 import PropTypes from "prop-types"
 import styled from "styled-components"
 import { Layout, Seo } from "@components"
@@ -9,40 +11,41 @@ import { Icon } from "@components/icons"
 import venueTier from "@utils/venueTier"
 import venueTierStyles from "@styles/venueTierStyles"
 
-const StyledMainContainer = styled.main`
-  max-width: 760px;
+const StyledPageContainer = styled.div`
+  width: 100%;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 24px 24px 48px;
-
-  @media (max-width: 768px) {
-    padding: 32px 16px;
-  }
+  padding: 0 0 48px;
 
   header {
-    margin-bottom: 36px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
     h1 {
       font-family: var(--font-serif);
-      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      font-size: clamp(1.85rem, 4vw, 2.4rem);
       font-weight: 500;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
       font-optical-sizing: auto;
     }
 
     .subtitle {
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-      font-size: 0.88rem;
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+      font-size: 0.92rem;
       font-weight: 400;
+      margin: 0;
 
       a {
-        color: ${({ theme }) =>
-          theme.mode === "light" ? "#0071e3" : "#3a9bff"};
-        text-decoration: none;
-      }
-
-      a:hover {
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
         text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+
+        &:hover {
+          color: ${({ theme }) => theme.colors[theme.mode].accentHover};
+        }
       }
     }
   }
@@ -52,9 +55,9 @@ const StyledFilters = styled.div`
   display: grid;
   grid-template-columns: 1fr 120px 160px;
   gap: 8px;
-  margin: 0 0 32px 0;
+  margin: 0 0 24px 0;
 
-  @media (max-width: 768px) {
+  @media (max-width: 680px) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -62,23 +65,22 @@ const StyledFilters = styled.div`
   select {
     width: 100%;
     min-width: 0;
-    background: ${({ theme }) =>
-      theme.mode === "light" ? "#f5f5f7" : "#161616"};
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-    border: 1px solid
-      ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
-    border-radius: 8px;
-    padding: 9px 12px;
-    font-size: 0.82rem;
+    background: ${({ theme }) => theme.colors[theme.mode].surface};
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 4px;
+    padding: 8px 11px;
+    font-size: 0.84rem;
+    font-family: var(--font-sans);
     outline: none;
     transition: border-color 0.15s ease;
 
     &:focus {
-      border-color: #0071e3;
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
 
     &::placeholder {
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+      color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     }
   }
 
@@ -93,13 +95,38 @@ const StyledPublicationsList = styled.div`
   gap: 0;
 `
 
+const EmptyState = styled.div`
+  padding: 32px 0;
+  color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  button {
+    background: transparent;
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
+    cursor: pointer;
+
+    &:hover {
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+    }
+  }
+`
+
 const StyledPublication = styled.article`
   padding: 20px 0;
   border-bottom: 1px solid
-    ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
+    ${({ theme }) => theme.colors[theme.mode].borderSubtle};
 
   &:first-child {
-    padding-top: 0;
+    padding-top: 4px;
   }
 
   &:last-child {
@@ -108,20 +135,19 @@ const StyledPublication = styled.article`
 
   h2 {
     font-family: var(--font-serif);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     font-weight: 500;
-    margin-bottom: 6px;
+    margin: 0 0 6px;
     letter-spacing: -0.015em;
-    line-height: 1.3;
+    line-height: 1.32;
     font-optical-sizing: auto;
 
     a {
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+      color: ${({ theme }) => theme.colors[theme.mode].text};
       text-decoration: none;
 
       &:hover {
-        color: ${({ theme }) =>
-          theme.mode === "light" ? "#0071e3" : "#3a9bff"};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
       }
 
       &:after {
@@ -131,62 +157,62 @@ const StyledPublication = styled.article`
   }
 
   .authors {
-    a {
-      display: inline;
-    }
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    font-size: 0.8rem;
-    margin-bottom: 6px;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    font-size: 0.82rem;
+    margin: 0 0 8px;
     line-height: 1.5;
 
     .me {
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+      color: ${({ theme }) => theme.colors[theme.mode].text};
       font-weight: 500;
     }
 
     a {
+      display: inline;
       color: inherit;
       text-decoration: none;
+      border-bottom: 1px dotted transparent;
 
       &:after {
         display: none;
       }
-    }
 
-    a:hover {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
+      &:hover {
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
+        border-bottom-color: ${({ theme }) =>
+          theme.colors[theme.mode].accentBorder};
+      }
     }
   }
 
   .meta {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 8px;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     flex-wrap: wrap;
 
     .venue {
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-      border: 1px solid
-        ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
-      padding: 2px 8px;
-      border-radius: 4px;
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+      border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+      padding: 2px 7px;
+      border-radius: 3px;
 
       ${venueTierStyles}
     }
 
     .date {
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+      color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     }
   }
 
   .abstract {
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    font-size: 0.82rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    font-size: 0.86rem;
     line-height: 1.6;
-    margin-bottom: 10px;
+    margin: 0 0 10px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -196,7 +222,7 @@ const StyledPublication = styled.article`
   .links {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 6px 14px;
     flex-wrap: wrap;
 
     .share-wrapper {
@@ -208,33 +234,47 @@ const StyledPublication = styled.article`
       position: absolute;
       top: calc(100% + 4px);
       right: 0;
-      background: ${({ theme }) =>
-        theme.mode === "light" ? "#ffffff" : "#1d1d1f"};
-      border: 1px solid
-        ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
-      border-radius: 8px;
+      background: ${({ theme }) => theme.colors[theme.mode].surface};
+      border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+      border-radius: 6px;
       padding: 6px;
       display: grid;
-      gap: 4px;
-      min-width: 160px;
-      z-index: 5;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      gap: 2px;
+      min-width: 168px;
+      z-index: 10;
+      box-shadow: 0 10px 26px rgba(26, 25, 23, 0.14);
+
+      a,
+      button.share-btn {
+        padding: 6px 10px;
+        border-radius: 4px;
+        justify-content: flex-start;
+        color: ${({ theme }) => theme.colors[theme.mode].text};
+
+        &:hover {
+          background: ${({ theme }) =>
+            theme.colors[theme.mode].backgroundSecondary};
+          color: ${({ theme }) => theme.colors[theme.mode].accent};
+          border-bottom-color: transparent;
+        }
+      }
     }
 
     a {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      min-height: 28px;
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+      min-height: 26px;
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       text-decoration: none;
-      transition: color 0.15s ease;
+      border-bottom: 1px solid transparent;
+      transition: color 0.14s ease, border-color 0.14s ease;
 
       &:hover {
-        color: ${({ theme }) =>
-          theme.mode === "light" ? "#0071e3" : "#3a9bff"};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
+        border-bottom-color: ${({ theme }) => theme.colors[theme.mode].accent};
       }
 
       &:after {
@@ -242,8 +282,14 @@ const StyledPublication = styled.article`
       }
 
       svg {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
+        opacity: 0.78;
+      }
+
+      svg.icon-arxiv {
+        width: 24px;
+        height: 11px;
       }
     }
 
@@ -251,24 +297,31 @@ const StyledPublication = styled.article`
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      min-height: 28px;
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+      min-height: 26px;
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
       background: transparent;
       border: none;
+      border-bottom: 1px solid transparent;
       padding: 0;
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       cursor: pointer;
-      transition: color 0.15s ease;
+      transition: color 0.14s ease, border-color 0.14s ease;
 
       &:hover {
-        color: ${({ theme }) =>
-          theme.mode === "light" ? "#0071e3" : "#3a9bff"};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
+        border-bottom-color: ${({ theme }) => theme.colors[theme.mode].accent};
       }
 
       svg {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
+        opacity: 0.78;
+      }
+
+      svg.icon-arxiv {
+        width: 24px;
+        height: 11px;
       }
     }
   }
@@ -282,6 +335,7 @@ const PublicationsPage = ({ location, data }) => {
   const [year, setYear] = useState("All")
   const [venueFilter, setVenueFilter] = useState("All")
   const [openShare, setOpenShare] = useState(null)
+  const [copiedSlug, setCopiedSlug] = useState(null)
 
   useEffect(() => {
     const onClick = e => {
@@ -305,8 +359,8 @@ const PublicationsPage = ({ location, data }) => {
   const years = useMemo(() => {
     const set = new Set()
     publications.forEach(({ node }) => {
-      const d = node.frontmatter.date
-      if (d) set.add(new Date(d).getFullYear())
+      const y = getPubYear(node.frontmatter.date)
+      if (y) set.add(y)
     })
     return Array.from(set).sort((a, b) => b - a)
   }, [publications])
@@ -324,8 +378,8 @@ const PublicationsPage = ({ location, data }) => {
     const q = query.trim().toLowerCase()
     return publications.filter(({ node }) => {
       const fm = node.frontmatter
-      const y = fm.date ? new Date(fm.date).getFullYear().toString() : ""
-      const matchesYear = year === "All" || y === String(year)
+      const y = getPubYear(fm.date)
+      const matchesYear = year === "All" || String(y || "") === String(year)
       const matchesVenue = venueFilter === "All" || fm.venue === venueFilter
       const hay = `${fm.title || ""} ${fm.authors || ""} ${
         fm.venue || ""
@@ -335,13 +389,19 @@ const PublicationsPage = ({ location, data }) => {
     })
   }, [publications, query, year, venueFilter])
 
+  const resetFilters = () => {
+    setQuery("")
+    setYear("All")
+    setVenueFilter("All")
+  }
+
   return (
     <Layout location={location}>
-      <StyledMainContainer>
+      <StyledPageContainer>
         <header>
           <h1>Publications</h1>
           <p className="subtitle">
-            Research papers and academic work.{" "}
+            {publications.length} research papers and preprints.{" "}
             <Link to="/collaborators">See co-authors</Link>
           </p>
         </header>
@@ -349,7 +409,7 @@ const PublicationsPage = ({ location, data }) => {
         <StyledFilters>
           <input
             type="search"
-            placeholder="Search title, authors, venue..."
+            placeholder="Search title, authors, venue…"
             value={query}
             onChange={e => setQuery(e.target.value)}
             aria-label="Search publications"
@@ -380,9 +440,16 @@ const PublicationsPage = ({ location, data }) => {
           </select>
         </StyledFilters>
 
-        <StyledPublicationsList>
-          {filtered.length > 0 &&
-            filtered.map(({ node }, i) => {
+        {filtered.length === 0 ? (
+          <EmptyState>
+            <span>No publications match your search.</span>
+            <button type="button" onClick={resetFilters}>
+              Reset filters
+            </button>
+          </EmptyState>
+        ) : (
+          <StyledPublicationsList>
+            {filtered.map(({ node }, i) => {
               const { frontmatter } = node
               const {
                 title,
@@ -399,13 +466,13 @@ const PublicationsPage = ({ location, data }) => {
                 slides,
               } = frontmatter
 
-              const formattedDate = new Date(date).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "short",
-              })
-
+              const formattedDate = formatPubMonthYear(date)
               const isArxivPdf = paperurl && /arxiv\.org/.test(paperurl)
-              const shareUrl = arxiv || paperurl || `${siteUrl}${slug}`
+              const paperUrlAbs =
+                paperurl && paperurl.startsWith("/")
+                  ? `${siteUrl}${paperurl}`
+                  : paperurl
+              const shareUrl = arxiv || paperUrlAbs || `${siteUrl}${slug}`
               const shareText = `${title}${venue ? " — " + venue : ""}`
               const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
                 shareText
@@ -422,7 +489,7 @@ const PublicationsPage = ({ location, data }) => {
                   .filter(Boolean)
 
                 return names.map((name, idx) => {
-                  const key = name.toLowerCase()
+                  const key = canonicalKey(name)
                   const url = collaboratorLinks[key]
                   const isMe = /jacob\s+dineen/i.test(name)
                   const content = isMe ? (
@@ -444,7 +511,7 @@ const PublicationsPage = ({ location, data }) => {
               }
 
               return (
-                <StyledPublication key={i}>
+                <StyledPublication key={slug || i}>
                   <h2
                     style={{
                       viewTransitionName: slug
@@ -461,7 +528,9 @@ const PublicationsPage = ({ location, data }) => {
                         {venue}
                       </span>
                     )}
-                    <span className="date">{formattedDate}</span>
+                    {formattedDate && (
+                      <span className="date">{formattedDate}</span>
+                    )}
                   </div>
                   {abstract && <p className="abstract">{abstract}</p>}
                   <div className="links">
@@ -583,13 +652,27 @@ const PublicationsPage = ({ location, data }) => {
                           <button
                             type="button"
                             className="share-btn"
-                            onClick={() =>
-                              navigator.clipboard.writeText(shareUrl)
-                            }
+                            onClick={() => {
+                              if (
+                                typeof navigator !== "undefined" &&
+                                navigator.clipboard
+                              ) {
+                                navigator.clipboard
+                                  .writeText(shareUrl)
+                                  .then(() => {
+                                    setCopiedSlug(slug)
+                                    setTimeout(() => {
+                                      setCopiedSlug(null)
+                                      setOpenShare(null)
+                                    }, 1100)
+                                  })
+                                  .catch(() => {})
+                              }
+                            }}
                             role="menuitem"
                             aria-label="Copy link"
                           >
-                            Copy link
+                            {copiedSlug === slug ? "Copied ✓" : "Copy link"}
                           </button>
                         </div>
                       )}
@@ -598,8 +681,9 @@ const PublicationsPage = ({ location, data }) => {
                 </StyledPublication>
               )
             })}
-        </StyledPublicationsList>
-      </StyledMainContainer>
+          </StyledPublicationsList>
+        )}
+      </StyledPageContainer>
     </Layout>
   )
 }

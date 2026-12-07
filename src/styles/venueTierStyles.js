@@ -1,34 +1,49 @@
 import { css } from "styled-components"
 
-// Colors for venue chips by tier (see utils/venueTier). Apply to the chip
-// element itself: `.venue { ${venueTierStyles} }`.
+// Paul Tol muted editorial palette for venue badges (replaces synthetic tints).
+// Apply to the venue label element itself: `.venue { ${venueTierStyles} }`.
 const venueTierStyles = css`
   &.tier-top {
-    color: ${({ theme }) => (theme.mode === "light" ? "#0058b0" : "#6cb4ff")};
+    color: ${({ theme }) => (theme.mode === "light" ? "#2b5580" : "#80b3e0")};
     border-color: ${({ theme }) =>
-      theme.mode === "light" ? "#b3d4f5" : "#1f4a75"};
+      theme.mode === "light"
+        ? "rgba(43, 85, 128, 0.28)"
+        : "rgba(128, 179, 224, 0.3)"};
     background: ${({ theme }) =>
-      theme.mode === "light" ? "#eef5fd" : "rgba(10, 132, 255, 0.12)"};
+      theme.mode === "light"
+        ? "rgba(68, 119, 170, 0.07)"
+        : "rgba(128, 179, 224, 0.09)"};
   }
 
   &.tier-conf {
-    color: ${({ theme }) => (theme.mode === "light" ? "#2f6b3a" : "#7fd08e")};
+    color: ${({ theme }) => (theme.mode === "light" ? "#2a6258" : "#76c0b3")};
     border-color: ${({ theme }) =>
-      theme.mode === "light" ? "#bfdcc4" : "#2b5234"};
+      theme.mode === "light"
+        ? "rgba(42, 98, 88, 0.28)"
+        : "rgba(118, 192, 179, 0.3)"};
     background: ${({ theme }) =>
-      theme.mode === "light" ? "#f1f8f2" : "rgba(52, 199, 89, 0.10)"};
+      theme.mode === "light"
+        ? "rgba(68, 170, 153, 0.07)"
+        : "rgba(118, 192, 179, 0.09)"};
   }
 
   &.tier-ws {
-    color: ${({ theme }) => (theme.mode === "light" ? "#8a5a00" : "#f0b85c")};
+    color: ${({ theme }) => (theme.mode === "light" ? "#7d5818" : "#dbb26b")};
     border-color: ${({ theme }) =>
-      theme.mode === "light" ? "#ecd3a4" : "#5c4520"};
+      theme.mode === "light"
+        ? "rgba(125, 88, 24, 0.28)"
+        : "rgba(219, 178, 107, 0.3)"};
     background: ${({ theme }) =>
-      theme.mode === "light" ? "#fdf7ec" : "rgba(255, 159, 10, 0.10)"};
+      theme.mode === "light"
+        ? "rgba(153, 153, 51, 0.08)"
+        : "rgba(219, 178, 107, 0.09)"};
   }
 
   &.tier-pre {
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     border-style: dashed;
+    border-color: ${({ theme }) => theme.colors[theme.mode].borderStrong};
+    background: transparent;
   }
 `
 

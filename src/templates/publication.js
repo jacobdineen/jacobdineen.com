@@ -2,29 +2,35 @@ import React, { useState, useEffect, useRef } from "react"
 import useOnClickOutside from "@hooks/useOnClickOutside"
 import { graphql, Link, withPrefix } from "gatsby"
 import collaboratorLinks from "@utils/collaboratorLinks"
+import { canonicalKey } from "@utils/normalizeAuthor"
+import {
+  parsePubDate,
+  formatPubMonthYear,
+  formatCitationDate,
+} from "@utils/formatDate"
 import PropTypes from "prop-types"
 import styled from "styled-components"
 import { Layout, ReadingProgress, Seo } from "@components"
 import { Icon } from "@components/icons"
 import venueTier from "@utils/venueTier"
+import venueTierStyles from "@styles/venueTierStyles"
 
-const StyledPublicationContainer = styled.main`
-  max-width: 900px;
+const StyledPublicationContainer = styled.div`
+  width: 100%;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 60px 50px;
-
-  @media (max-width: 768px) {
-    padding: 24px 20px;
-  }
+  padding: 0 0 60px;
 
   .breadcrumb {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 32px;
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-    font-size: var(--fz-sm);
-    font-weight: 500;
+    gap: 6px;
+    margin-bottom: 28px;
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
     line-height: 1;
 
     .arrow {
@@ -33,16 +39,20 @@ const StyledPublicationContainer = styled.main`
     }
 
     a {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
+      color: inherit;
       text-decoration: none;
       line-height: 1;
 
       &:hover {
         text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      &:after {
+        display: none;
       }
     }
 
-    /* Hide on mobile since we have minimal header */
     @media (max-width: 767px) {
       display: none !important;
     }
@@ -50,26 +60,23 @@ const StyledPublicationContainer = styled.main`
 `
 
 const StyledPublicationHeader = styled.header`
-  margin-bottom: 40px;
+  margin-bottom: 28px;
 
   h1 {
     font-family: var(--font-serif);
-    font-size: clamp(1.6rem, 4.5vw, 2.6rem);
-    margin-bottom: 18px;
+    font-size: clamp(1.65rem, 4vw, 2.45rem);
+    margin: 0 0 16px;
     color: ${({ theme }) => theme.colors[theme.mode].text};
     font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
     font-optical-sizing: auto;
   }
 
   .authors {
-    a {
-      display: inline;
-    }
-    font-size: var(--fz-md);
+    font-size: 0.94rem;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    margin-bottom: 16px;
+    margin: 0 0 14px;
     line-height: 1.6;
 
     .me {
@@ -78,100 +85,73 @@ const StyledPublicationHeader = styled.header`
     }
 
     a {
-      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+      display: inline;
+      color: inherit;
       text-decoration: none;
       border-bottom: 1px dotted transparent;
       transition: var(--transition);
-    }
 
-    a:hover {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-      border-color: #0071e3;
-    }
+      &:after {
+        display: none;
+      }
 
-    a:focus-visible {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-      border-color: #0071e3;
-      outline: 2px solid #0071e3;
-      outline-offset: 2px;
+      &:hover,
+      &:focus-visible {
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
+        border-bottom-color: ${({ theme }) =>
+          theme.colors[theme.mode].accentBorder};
+      }
     }
   }
 
   .meta {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     font-family: var(--font-sans);
     font-size: var(--fz-sm);
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     flex-wrap: wrap;
 
     .venue {
-      color: ${({ theme }) => (theme.mode === "light" ? "#48484a" : "#a1a1a6")};
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
       font-family: var(--font-mono);
       font-size: 0.7rem;
       font-weight: 400;
       padding: 3px 9px;
-      border: 1px solid
-        ${({ theme }) => (theme.mode === "light" ? "#d2d2d7" : "#2d2d2d")};
-      border-radius: 4px;
+      border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+      border-radius: 3px;
       background: transparent;
-    }
 
-    .venue.tier-top {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0058b0" : "#6cb4ff")};
-      border-color: ${({ theme }) =>
-        theme.mode === "light" ? "#b3d4f5" : "#1f4a75"};
-      background: ${({ theme }) =>
-        theme.mode === "light" ? "#eef5fd" : "rgba(10, 132, 255, 0.12)"};
-    }
-
-    .venue.tier-conf {
-      color: ${({ theme }) => (theme.mode === "light" ? "#2f6b3a" : "#7fd08e")};
-      border-color: ${({ theme }) =>
-        theme.mode === "light" ? "#bfdcc4" : "#2b5234"};
-      background: ${({ theme }) =>
-        theme.mode === "light" ? "#f1f8f2" : "rgba(52, 199, 89, 0.10)"};
-    }
-
-    .venue.tier-ws {
-      color: ${({ theme }) => (theme.mode === "light" ? "#8a5a00" : "#f0b85c")};
-      border-color: ${({ theme }) =>
-        theme.mode === "light" ? "#ecd3a4" : "#5c4520"};
-      background: ${({ theme }) =>
-        theme.mode === "light" ? "#fdf7ec" : "rgba(255, 159, 10, 0.10)"};
-    }
-
-    .venue.tier-pre {
-      border-style: dashed;
+      ${venueTierStyles}
     }
 
     .date {
       font-family: var(--font-mono);
       font-size: 0.72rem;
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#9a9894")};
+      color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     }
   }
 
   .tldr {
-    margin: 0 0 20px;
+    margin: 0 0 18px;
     max-width: 62ch;
     font-family: var(--font-serif);
-    font-size: clamp(1.02rem, 2.2vw, 1.2rem);
-    line-height: 1.5;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    line-height: 1.55;
     font-weight: 400;
-    color: ${({ theme }) => (theme.mode === "light" ? "#3a3a3c" : "#c9c7c3")};
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     text-wrap: pretty;
   }
 `
 
 const StyledFigure = styled.figure`
-  margin: 8px 0 40px;
+  margin: 8px 0 36px;
   padding: 20px;
   background: #ffffff;
-  border: 1px solid
-    ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2a2826")};
-  border-radius: var(--border-radius);
+  border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+  border-radius: 6px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -180,7 +160,7 @@ const StyledFigure = styled.figure`
     display: block;
     width: 100%;
     height: auto;
-    max-height: 420px;
+    max-height: 440px;
     object-fit: contain;
   }
 
@@ -197,40 +177,53 @@ const StyledFigure = styled.figure`
 const StyledLinks = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 24px 0 40px;
+  gap: 8px;
+  margin: 20px 0 32px;
   flex-wrap: wrap;
 
-  a {
+  > a,
+  > button.bib-btn,
+  > .share-wrapper > button.share-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    background-color: transparent;
-    border: 1px solid #0071e3;
-    border-radius: 980px;
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-    font-family: var(--font-sans);
-    font-size: var(--fz-sm);
-    font-weight: 500;
+    gap: 7px;
+    padding: 8px 14px;
+    background-color: ${({ theme }) => theme.colors[theme.mode].surface};
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 4px;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 400;
     text-decoration: none;
     transition: var(--transition);
+    cursor: pointer;
 
     &:hover {
-      background-color: #0071e3;
-      color: white;
-      transform: translateY(-2px);
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+    }
+
+    &:after {
+      display: none;
     }
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 15px;
+      height: 15px;
+      opacity: 0.8;
     }
 
-    &:focus-visible {
-      outline: 2px solid #0071e3;
-      outline-offset: 2px;
+    svg.icon-arxiv {
+      width: 26px;
+      height: 12px;
     }
+  }
+
+  > button.bib-btn.copied {
+    background-color: ${({ theme }) => theme.colors[theme.mode].accent};
+    border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+    color: #faf8f4;
   }
 
   .share-wrapper {
@@ -240,267 +233,280 @@ const StyledLinks = styled.div`
 
   .share-menu {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + 6px);
     right: 0;
     background: ${({ theme }) => theme.colors[theme.mode].surface};
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-    border-radius: var(--border-radius);
-    padding: 8px;
+    border-radius: 6px;
+    padding: 6px;
     display: grid;
-    gap: 4px;
-    min-width: 180px;
-    z-index: 5;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    gap: 2px;
+    min-width: 184px;
+    z-index: 10;
+    box-shadow: 0 12px 28px rgba(26, 25, 23, 0.16);
 
     a,
     button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
       border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: var(--fz-sm);
+      border-radius: 4px;
+      padding: 8px 12px;
+      background: transparent;
+      color: ${({ theme }) => theme.colors[theme.mode].text};
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 400;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+
+      svg {
+        width: 15px;
+        height: 15px;
+        opacity: 0.75;
+      }
+
+      &:after {
+        display: none;
+      }
 
       &:hover {
         background: ${({ theme }) =>
-          theme.mode === "light"
-            ? "rgba(0, 0, 0, 0.05)"
-            : "rgba(255, 255, 255, 0.1)"};
+          theme.colors[theme.mode].backgroundSecondary};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
         transform: none;
       }
     }
   }
 
-  button.bib-btn.copied {
-    background-color: #0071e3;
-    color: white;
-  }
-
-  button.share-btn,
-  button.bib-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    background-color: transparent;
-    border: 1px solid #0071e3;
-    border-radius: 980px;
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-    font-family: var(--font-sans);
-    font-size: var(--fz-sm);
-    font-weight: 500;
-    text-decoration: none;
-    transition: var(--transition);
-    cursor: pointer;
-
-    &:hover {
-      background-color: #0071e3;
-      color: white;
-      transform: translateY(-2px);
-    }
-
-    &:focus-visible {
-      outline: 2px solid #0071e3;
-      outline-offset: 2px;
-    }
-
-    svg {
-      width: 18px;
-      height: 18px;
-    }
-  }
-
-  /* Phones: tighter pills so the five actions fit on two rows */
   @media (max-width: 480px) {
-    gap: 8px;
+    gap: 6px;
 
     > a,
     > button.bib-btn,
     > .share-wrapper > button.share-btn {
-      padding: 8px 13px;
-      gap: 6px;
+      padding: 7px 11px;
+      gap: 5px;
+      font-size: 0.7rem;
     }
   }
 `
 
 const StyledAbstract = styled.div`
-  margin: 48px 0;
-  max-width: 68ch;
+  margin: 40px 0;
+  max-width: 66ch;
 
   h2 {
-    font-size: var(--fz-xl);
-    margin-bottom: 14px;
+    font-size: 1.35rem;
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
 
-  /* The abstract is the main text on this page, so it reads as body copy */
   p {
-    font-size: var(--fz-lg);
-    line-height: 1.7;
-    color: ${({ theme }) => (theme.mode === "light" ? "#3a3a3c" : "#d1d1d6")};
+    font-size: 1rem;
+    line-height: 1.75;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     text-align: left;
     margin: 0;
   }
 
   @media (max-width: 768px) {
-    margin: 32px 0;
+    margin: 28px 0;
 
     p {
-      font-size: var(--fz-md);
+      font-size: 0.94rem;
     }
   }
 `
 
-// Related papers: gives every paper page crawlable links to its siblings
-// (the page used to link only back to the home page).
 const StyledRelated = styled.nav`
   margin: 48px 0 0;
-  padding-top: 32px;
+  padding-top: 28px;
   border-top: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
   h2 {
-    font-size: var(--fz-xl);
-    margin-bottom: 16px;
+    font-size: 1.3rem;
+    margin: 0 0 16px;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 600;
+    font-weight: 500;
   }
 
   ul {
     list-style: none;
-    margin: 0 0 20px;
+    margin: 0 0 22px;
     padding: 0;
-    display: grid;
-    gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  li {
+    padding: 12px 0;
+    border-bottom: 1px solid
+      ${({ theme }) => theme.colors[theme.mode].borderSubtle};
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
   }
 
   li a {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
     color: ${({ theme }) => theme.colors[theme.mode].text};
     font-weight: 500;
     text-decoration: none;
 
     &:hover {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+    }
+
+    &:after {
+      display: none;
     }
   }
 
   li p {
     margin: 4px 0 0;
-    font-size: var(--fz-sm);
+    font-size: 0.84rem;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     line-height: 1.5;
   }
 
   .venue {
     display: block;
-    margin-top: 2px;
+    margin-top: 3px;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    font-size: 0.7rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
   }
 
-  .index-links a {
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-    font-size: var(--fz-sm);
-    text-decoration: none;
-    margin-right: 20px;
+  .index-links {
+    display: flex;
+    gap: 20px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
 
-    &:hover {
-      text-decoration: underline;
+    a {
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      &:after {
+        display: none;
+      }
     }
   }
 `
 
 const StyledBibtex = styled.div`
-  margin: 48px 0;
+  margin: 40px 0;
 
   h2 {
-    font-size: var(--fz-xl);
-    margin-bottom: 16px;
+    font-size: 1.35rem;
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 600;
+    font-weight: 500;
   }
 
   pre {
     background: ${({ theme }) =>
-      theme.mode === "light" ? "#1d1d1f" : "#161616"};
-    border-radius: var(--border-radius);
-    padding: 24px;
+      theme.mode === "light" ? "#1e1c19" : "#1a1816"};
+    border-radius: 6px;
+    padding: 20px 22px;
     overflow-x: auto;
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
     code {
       font-family: var(--font-mono);
       font-size: var(--fz-xs);
-      color: ${({ theme }) => (theme.mode === "light" ? "#f5f5f7" : "#a1a1a6")};
-      line-height: 1.6;
+      color: #e9e3d8;
+      line-height: 1.65;
     }
   }
 
   button {
-    margin-top: 16px;
-    padding: 10px 20px;
+    margin-top: 12px;
+    padding: 8px 16px;
     background-color: transparent;
-    border: 1px solid #0071e3;
-    border-radius: 980px;
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-    font-family: var(--font-sans);
-    font-size: var(--fz-sm);
-    font-weight: 500;
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 4px;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
     cursor: pointer;
     transition: var(--transition);
 
     &:hover {
-      background-color: #0071e3;
-      color: white;
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
   }
 
   @media (max-width: 768px) {
-    margin: 32px 0;
+    margin: 28px 0;
 
     pre {
       padding: 16px;
 
       code {
-        font-size: 12px; /* Lighthouse flags text under 12px as illegible on phones */
+        font-size: 12px;
       }
     }
   }
 `
 
 const StyledSlides = styled.div`
-  margin: 48px 0;
+  margin: 40px 0;
 
   h2 {
-    font-size: var(--fz-xl);
-    margin-bottom: 16px;
+    font-size: 1.35rem;
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .embed {
     width: 100%;
     height: 600px;
-    border: 0;
-    border-radius: var(--border-radius);
-    background: ${({ theme }) =>
-      theme.mode === "light" ? "#f5f5f7" : "#161616"};
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 6px;
+    background: ${({ theme }) => theme.colors[theme.mode].backgroundSecondary};
   }
 
   .viewer {
-    border-radius: var(--border-radius);
+    border-radius: 6px;
     outline: none;
 
     &:focus-visible .frame {
-      box-shadow: 0 0 0 2px #0071e3;
+      box-shadow: 0 0 0 2px ${({ theme }) => theme.colors[theme.mode].accent};
     }
   }
 
   .frame {
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: var(--border-radius);
+    border-radius: 6px;
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     background: #ffffff;
 
@@ -515,20 +521,20 @@ const StyledSlides = styled.div`
   .controls {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     margin-top: 12px;
     font-family: var(--font-mono);
-    font-size: var(--fz-sm);
+    font-size: 0.76rem;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
 
     button {
-      min-width: 44px;
-      min-height: 36px;
-      border-radius: 999px;
+      min-width: 40px;
+      min-height: 34px;
+      border-radius: 4px;
       border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-      background: transparent;
+      background: ${({ theme }) => theme.colors[theme.mode].surface};
       color: ${({ theme }) => theme.colors[theme.mode].text};
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
 
       &:disabled {
@@ -537,7 +543,8 @@ const StyledSlides = styled.div`
       }
 
       &:not(:disabled):hover {
-        border-color: #0071e3;
+        border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
       }
     }
 
@@ -548,7 +555,7 @@ const StyledSlides = styled.div`
 
     .pdf {
       margin-left: auto;
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
   }
 
@@ -559,12 +566,12 @@ const StyledSlides = styled.div`
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
 
     a {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
   }
 
   @media (max-width: 768px) {
-    margin: 32px 0;
+    margin: 28px 0;
 
     .embed {
       height: 400px;
@@ -572,23 +579,14 @@ const StyledSlides = styled.div`
   }
 `
 
-// Rendered widths, so browsers fetch the smallest file that is sharp
-// enough. On phones the paper column is inset 36px a side (plus a 1px
-// border on slides) and the figure frame adds 12px of padding.
-const SLIDE_SIZES = "(max-width: 767px) calc(100vw - 74px), 800px"
-const FIGURE_SIZES = "(max-width: 767px) calc(100vw - 98px), 760px"
+const SLIDE_SIZES = "(max-width: 767px) calc(100vw - 74px), 780px"
+const FIGURE_SIZES = "(max-width: 767px) calc(100vw - 98px), 740px"
 
-// Shows a deck one slide at a time from the page images that
-// scripts/slide-images.js renders from the PDF. Browsers render a
-// multi-page PDF in a frame unreliably (blank in Chrome for these decks,
-// first page only on phones); plain images work everywhere and each slide
-// is about 30 KB instead of the 4 MB PDF.
 const SlideViewer = ({ pages, title, pdfHref }) => {
   const [index, setIndex] = useState(0)
   const count = pages.length
   const go = step => setIndex(i => Math.min(count - 1, Math.max(0, i + step)))
 
-  // Fetch the next slide ahead of time so paging forward is instant.
   useEffect(() => {
     if (index + 1 < count) {
       const img = new Image()
@@ -671,8 +669,6 @@ SlideViewer.propTypes = {
   pdfHref: PropTypes.string.isRequired,
 }
 
-// Values derived from a paper's front matter, shared by the page and its
-// <head> (Gatsby's Head API renders separately from the page component).
 const paperMeta = data => {
   const { frontmatter } = data.markdownRemark
   const { siteUrl } = data.site.siteMetadata
@@ -683,33 +679,14 @@ const paperMeta = data => {
   const tier = venueTier(venue)
   const summary = tldr || (abstract ? abstract.substring(0, 200) : null)
 
-  // Parse authors for meta tags
   const authorList = authors ? authors.split(",").map(a => a.trim()) : []
-
-  // Extract arXiv ID if available
   const arxivId = arxiv ? arxiv.match(/(\d{4}\.\d{4,5})/)?.[1] : null
 
-  // Format date for citation
-  const [yy, mm = 1, dd = 1] = String(date || "")
-    .slice(0, 10)
-    .split("-")
-    .map(Number)
-  const publicationDate = new Date(Date.UTC(yy, mm - 1, dd))
-  const pad = n => String(n).padStart(2, "0")
-  const citationDate = `${yy}/${pad(mm)}/${pad(dd)}`
-  const displayDate = publicationDate.toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  })
+  const publicationDate = parsePubDate(date) || new Date(0)
+  const citationDate = formatCitationDate(date)
+  const displayDate = formatPubMonthYear(date)
 
-  // Scholar: only real venues get a conference title. Preprints and
-  // under-review papers are indexed through their arXiv id instead.
   const isPublishedVenue = venue && tier !== "tier-pre"
-  // A PDF hosted on this site (front matter `pdf: /papers/x.pdf`, or a
-  // site-relative paperurl) takes priority over arXiv for citation_pdf_url:
-  // Google Scholar only treats this page as its own version of the paper
-  // when the full text lives on the same site.
   const paperUrlAbs =
     paperurl && paperurl.startsWith("/") ? `${siteUrl}${paperurl}` : paperurl
   const sitePdfPath =
@@ -768,7 +745,6 @@ const PublicationTemplate = ({ data, location }) => {
     tldr,
   } = frontmatter
 
-  // Up to 4 other papers, ranked by shared tags, then by recency.
   const myTags = new Set(tags || [])
   const related = allPubs
     .map(n => n.frontmatter)
@@ -783,18 +759,25 @@ const PublicationTemplate = ({ data, location }) => {
     )
     .slice(0, 4)
 
-  const { tier, displayDate, sitePdfPath } = paperMeta(data)
+  const { tier, displayDate, sitePdfPath, paperUrlAbs } = paperMeta(data)
+  const shareUrl = arxiv || paperUrlAbs || `${siteUrl}${slug}`
 
   const [bibCopied, setBibCopied] = useState(false)
+  const [linkCopied, setLinkCopied] = useState(false)
+
   const copyBibtex = () => {
-    if (!bibtex || typeof navigator === "undefined") return
-    navigator.clipboard.writeText(bibtex).then(() => {
-      setBibCopied(true)
-      setTimeout(() => setBibCopied(false), 1600)
-    })
+    if (!bibtex || typeof navigator === "undefined" || !navigator.clipboard) {
+      return
+    }
+    navigator.clipboard
+      .writeText(bibtex)
+      .then(() => {
+        setBibCopied(true)
+        setTimeout(() => setBibCopied(false), 1600)
+      })
+      .catch(() => {})
   }
 
-  // Share menu open/close
   const [shareOpen, setShareOpen] = useState(false)
   const shareRef = useRef(null)
 
@@ -829,9 +812,6 @@ const PublicationTemplate = ({ data, location }) => {
     if (isPdf) {
       return (
         <>
-          {/* An <object> stayed blank in Chrome and fetched the whole PDF
-              with the page; a lazy iframe renders like the CV preview and
-              only loads once it is near the viewport. */}
           <iframe
             className="embed"
             src={`${slidesPath}#view=FitH`}
@@ -876,7 +856,7 @@ const PublicationTemplate = ({ data, location }) => {
       .filter(Boolean)
 
     return names.map((name, idx) => {
-      const key = name.toLowerCase()
+      const key = canonicalKey(name)
       const url = collaboratorLinks[key]
       const isMe = /jacob\s+dineen/i.test(name)
       const content = isMe ? (
@@ -922,7 +902,7 @@ const PublicationTemplate = ({ data, location }) => {
           {(venue || date) && (
             <div className="meta">
               {venue && <span className={`venue ${tier}`}>{venue}</span>}
-              {date && <span className="date">{displayDate}</span>}
+              {displayDate && <span className="date">{displayDate}</span>}
             </div>
           )}
         </StyledPublicationHeader>
@@ -1029,7 +1009,7 @@ const PublicationTemplate = ({ data, location }) => {
               aria-live="polite"
             >
               <Icon name="Bookmark" />
-              {bibCopied ? "Copied" : "BibTeX"}
+              {bibCopied ? "Copied ✓" : "BibTeX"}
             </button>
           )}
           {slug && (
@@ -1054,9 +1034,7 @@ const PublicationTemplate = ({ data, location }) => {
                 <a
                   href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
                     `${title}${venue ? " — " + venue : ""}`
-                  )}&url=${encodeURIComponent(
-                    arxiv || paperurl || `${siteUrl}${slug}`
-                  )}`}
+                  )}&url=${encodeURIComponent(shareUrl)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   role="menuitem"
@@ -1065,7 +1043,7 @@ const PublicationTemplate = ({ data, location }) => {
                 </a>
                 <a
                   href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-                    arxiv || paperurl || `${siteUrl}${slug}`
+                    shareUrl
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -1075,16 +1053,40 @@ const PublicationTemplate = ({ data, location }) => {
                 </a>
                 <button
                   type="button"
-                  className="share-btn"
-                  onClick={() =>
-                    navigator.clipboard.writeText(
-                      arxiv || paperurl || `${siteUrl}${slug}`
-                    )
-                  }
+                  onClick={() => {
+                    if (
+                      typeof navigator !== "undefined" &&
+                      navigator.clipboard
+                    ) {
+                      navigator.clipboard
+                        .writeText(shareUrl)
+                        .then(() => {
+                          setLinkCopied(true)
+                          setTimeout(() => {
+                            setLinkCopied(false)
+                            setShareOpen(false)
+                          }, 1100)
+                        })
+                        .catch(() => {})
+                    }
+                  }}
                   role="menuitem"
                   aria-label="Copy link"
                 >
-                  Copy link
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                  {linkCopied ? "Copied ✓" : "Copy link"}
                 </button>
               </div>
             </div>
@@ -1112,8 +1114,6 @@ const PublicationTemplate = ({ data, location }) => {
               height={teaserInfo.height}
               alt={`Overview figure for ${title}`}
               loading="eager"
-              // The figure is the page's largest paint on phones: fetch it
-              // ahead of other images.
               fetchPriority="high"
               decoding="async"
             />
@@ -1142,8 +1142,8 @@ const PublicationTemplate = ({ data, location }) => {
             <pre>
               <code>{bibtex}</code>
             </pre>
-            <button onClick={copyBibtex}>
-              {bibCopied ? "Copied" : "Copy BibTeX"}
+            <button type="button" onClick={copyBibtex}>
+              {bibCopied ? "Copied ✓" : "Copy BibTeX"}
             </button>
           </StyledBibtex>
         )}
@@ -1252,7 +1252,7 @@ export const Head = ({ data, location }) => {
             const isMe = /jacob\s+dineen/i.test(name)
             const url = isMe
               ? `${siteUrl}/`
-              : collaboratorLinks[name.toLowerCase()]
+              : collaboratorLinks[canonicalKey(name)]
             return { "@type": "Person", name, ...(url && { url }) }
           }),
           ...(ogImage && { image: ogImage }),
