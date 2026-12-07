@@ -108,6 +108,150 @@
           "value": "<https://www.jacobdineen.com/cv/JacobDineen_CV.pdf>; rel=\"canonical\""
         }
       ]
+    },
+    {
+      "source": "/publications/arenabencher-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2510.08569>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/bow-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2506.13502>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/cc-learn-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2506.15662>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/covert-channels-2026.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2609.32701>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/hindcast-2026.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2607.14051>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/medical-llms-autonomy-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2510.17764>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/midtraining-2026.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2605.08472>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/qa-lign-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2506.08123>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/skill-reuse-2026.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2605.31509>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/thinktuning-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2508.07616>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/tow-2024.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2410.16235>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/unbiased-visual-reasoning-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2512.22183>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/unified-xai-2023.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://scholarspace.manoa.hawaii.edu/bitstreams/cbcd9aef-3b40-46a9-98d1-0ca579883b26/download>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/visual-analogies-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2605.23141>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/vocab-dropout-2026.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2604.03472>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/volunteer-dilemma-2021.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2008.12846>; rel=\"canonical\""
+        }
+      ]
     }
   ]
 }

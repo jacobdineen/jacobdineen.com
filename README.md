@@ -12,5 +12,9 @@ Run `gatsby develop` to start the development server.
 - **A paper teaser** (`static/teasers/*.webp`): run `npm run teasers`. It
   writes the 400, 560 and 820px versions for teasers that are new or newer
   than their versions, and leaves the rest alone.
+- **A paper PDF** (`static/publications/*.pdf`): add a `Link` header for it
+  in `vercel.json` with `rel="canonical"` pointing at the original copy
+  (usually `https://arxiv.org/pdf/<id>`). Without one, Search Console
+  reports the file as "Duplicate without user-selected canonical".
 
 Install packages with `yarn` (the repo uses `yarn.lock`).
