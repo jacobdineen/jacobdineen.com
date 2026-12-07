@@ -90,32 +90,16 @@ const HeroBlock = styled.header`
     }
   }
 
-  .hero-statement {
-    font-family: var(--font-serif);
-    font-size: clamp(1.65rem, 3vw, 2.25rem);
-    font-weight: 500;
-    line-height: 1.24;
-    letter-spacing: -0.025em;
-    color: ${({ theme }) => theme.colors[theme.mode].text};
-    margin: 0 0 16px;
-    max-width: 24ch;
-    font-optical-sizing: auto;
-    text-wrap: balance;
-
-    em {
-      font-style: italic;
-      color: ${({ theme }) => theme.colors[theme.mode].accent};
-      font-weight: 400;
-    }
-  }
-
   .hero-sub {
-    font-family: var(--font-sans);
-    font-size: 0.94rem;
-    line-height: 1.65;
-    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 1.9vw, 1.38rem);
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
     margin: 0;
-    max-width: 60ch;
+    max-width: 54ch;
+    font-optical-sizing: auto;
 
     a {
       color: ${({ theme }) => theme.colors[theme.mode].text};
@@ -1011,10 +995,6 @@ const Experience = () => {
       <StyledText>
         <HeroBlock>
           <p className="eyebrow">Arizona State University · ARC Lab</p>
-          <p className="hero-statement">
-            Studying how frontier models <em>reason</em>, align, and improvise
-            beyond their instructions.
-          </p>
           <p className="hero-sub">
             CS PhD researcher at{" "}
             <a
