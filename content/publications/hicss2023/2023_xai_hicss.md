@@ -3,11 +3,11 @@ title: "Unified Explanations in Machine Learning Models: A Perturbation Approach
 slug: "/publications/unified-xai-2023"
 tldr: "A perturbation-based analysis of SHAP that measures how well static explanations hold under dynamic inference across ML and deep models."
 authors: Jacob Dineen, Don Kridel, Daniel Dolk, David Castillo
-date: 2023-1-07
+date: 2023-01-07
 code: https://github.com/jacobdineen/explainability_2022
 googlescholar: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=2sYaEtQAAAAJ&citation_for_view=2sYaEtQAAAAJ:LkGwnXOMwfcC
 semanticscholar: https://www.semanticscholar.org/paper/Unified-Explanations-in-Machine-Learning-Models%3A-A-Dineen-Kridel/24c79f9a4985d4503d7300eca987f874a7e8491e
-arxiv: https://arxiv.org/pdf/2405.20200
+arxiv: https://arxiv.org/abs/2405.20200
 pdf: "/publications/unified-xai-2023.pdf"
 venue: "HICSS 2023"
 collection: publications

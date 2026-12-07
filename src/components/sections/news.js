@@ -1,15 +1,12 @@
 import React from "react"
+import { Link } from "gatsby"
 import styled from "styled-components"
 
 const StyledNewsSection = styled.section`
   width: 100%;
-  max-width: 700px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   padding: 0;
-
-  h2.numbered-heading {
-    margin: 0 0 20px 0;
-  }
 
   ul.news-list {
     list-style: none;
@@ -22,12 +19,16 @@ const StyledNewsSection = styled.section`
 
   li.news-item {
     display: grid;
-    grid-template-columns: 80px 1fr;
+    grid-template-columns: 84px 1fr;
     align-items: baseline;
-    gap: 12px;
-    padding: 10px 0;
+    gap: 14px;
+    padding: 11px 0;
     border-bottom: 1px solid
-      ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#1d1d1f")};
+      ${({ theme }) => theme.colors[theme.mode].borderSubtle};
+
+    &:first-child {
+      padding-top: 2px;
+    }
 
     &:last-child {
       border-bottom: none;
@@ -36,24 +37,30 @@ const StyledNewsSection = styled.section`
 
   .news-date {
     font-family: var(--font-mono);
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     font-size: 0.72rem;
     font-weight: 400;
     white-space: nowrap;
   }
 
   .news-text {
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-    font-size: 0.84rem;
-    line-height: 1.5;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    font-size: 0.88rem;
+    line-height: 1.55;
 
     a {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
+      color: ${({ theme }) => theme.colors[theme.mode].text};
       font-weight: 500;
-      text-decoration: none;
+      text-decoration: underline;
+      text-decoration-color: ${({ theme }) =>
+        theme.colors[theme.mode].accentBorder};
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
 
       &:hover {
-        color: #0077ed;
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
+        text-decoration-color: ${({ theme }) =>
+          theme.colors[theme.mode].accent};
       }
 
       &:after {
@@ -64,9 +71,9 @@ const StyledNewsSection = styled.section`
 
   @media (max-width: 600px) {
     li.news-item {
-      grid-template-columns: 68px 1fr;
+      grid-template-columns: 72px 1fr;
       gap: 10px;
-      padding: 8px 0;
+      padding: 9px 0;
     }
 
     .news-date {
@@ -74,37 +81,37 @@ const StyledNewsSection = styled.section`
     }
 
     .news-text {
-      font-size: 0.8rem;
+      font-size: 0.84rem;
     }
   }
 
   @media (max-width: 400px) {
     li.news-item {
       grid-template-columns: 1fr;
-      gap: 4px;
+      gap: 3px;
     }
   }
 `
 
 const News = () => (
   <StyledNewsSection id="news">
-    <h2 className="numbered-heading">News</h2>
+    <h2 className="section-heading">News</h2>
     <ul className="news-list">
       <li className="news-item">
         <span className="news-date">Sep 2026</span>
         <span className="news-text">
           New preprint:{" "}
-          <a href="/publications/covert-channels-2026">
+          <Link to="/publications/covert-channels-2026">
             Despite Instructions: Frontier Agents Improvise Covert Channels at
             Test Time
-          </a>
+          </Link>
           .
         </span>
       </li>
       <li className="news-item">
         <span className="news-date">Sep 2026</span>
         <span className="news-text">
-          <a href="/publications/cc-learn-2025">CC-Learn</a> accepted at
+          <Link to="/publications/cc-learn-2025">CC-Learn</Link> accepted at
           AACL-IJCNLP 2026 (Main).
         </span>
       </li>
@@ -112,31 +119,31 @@ const News = () => (
         <span className="news-date">Aug 2026</span>
         <span className="news-text">
           Two papers accepted at EMNLP 2026 (Main):{" "}
-          <a href="/publications/bow-2025">BOW</a> and{" "}
-          <a href="/publications/skill-reuse-2026">
+          <Link to="/publications/bow-2025">BOW</Link> and{" "}
+          <Link to="/publications/skill-reuse-2026">
             Skill Reuse as Compression
-          </a>
+          </Link>
           .
         </span>
       </li>
       <li className="news-item">
         <span className="news-date">Jul 2026</span>
         <span className="news-text">
-          <a href="/publications/vocab-dropout-2026">Vocabulary Dropout</a>{" "}
+          <Link to="/publications/vocab-dropout-2026">Vocabulary Dropout</Link>{" "}
           accepted at COLM 2026.
         </span>
       </li>
       <li className="news-item">
         <span className="news-date">Apr 2026</span>
         <span className="news-text">
-          <a href="/publications/visual-analogies-2025">VisAnalog</a> accepted
-          at the CVPR Workshop on Visual Concepts (VisCon) 2026 (Oral).
+          <Link to="/publications/visual-analogies-2025">VisAnalog</Link>{" "}
+          accepted at the CVPR Workshop on Visual Concepts (VisCon) 2026 (Oral).
         </span>
       </li>
       <li className="news-item">
         <span className="news-date">Apr 2026</span>
         <span className="news-text">
-          <a href="/publications/recap-2025">RECAP</a> published at the 8th
+          <Link to="/publications/recap-2025">RECAP</Link> published at the 8th
           Clinical NLP Workshop (Oral) at LREC 2026.
         </span>
       </li>
@@ -144,20 +151,21 @@ const News = () => (
         <span className="news-date">Aug 2025</span>
         <span className="news-text">
           Two papers accepted at EMNLP 2025:{" "}
-          <a href="/publications/qa-lign-2025">QA-LIGN</a> and{" "}
-          <a href="/publications/thinktuning-2025">ThinkTuning</a>.
+          <Link to="/publications/qa-lign-2025">QA-LIGN</Link> and{" "}
+          <Link to="/publications/thinktuning-2025">ThinkTuning</Link>.
         </span>
       </li>
       <li className="news-item">
         <span className="news-date">Jan 2025</span>
         <span className="news-text">
-          <a href="/publications/tow-2024">ToW</a> accepted at NAACL 2025.
+          <Link to="/publications/tow-2024">ToW</Link> accepted at NAACL 2025.
         </span>
       </li>
       <li className="news-item">
         <span className="news-date">Aug 2024</span>
         <span className="news-text">
-          Joined AI Reasoning & Cognition (ARC) Lab, advised by Prof. Ben Zhou.
+          Joined AI Reasoning &amp; Cognition (ARC) Lab, advised by Prof. Ben
+          Zhou.
         </span>
       </li>
     </ul>

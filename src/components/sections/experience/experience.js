@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef, useMemo } from "react"
 import { useStaticQuery, graphql, withPrefix } from "gatsby"
 import TransitionLink from "@utils/TransitionLink"
 import styled from "styled-components"
-import { srConfig } from "@config"
-import sr from "@utils/sr"
 import { usePrefersReducedMotion } from "@hooks"
 import EntryListItem from "./EntryListItem"
 import StyledText from "./StyledText"
@@ -19,12 +17,14 @@ import {
   IconSlides,
 } from "@components/icons"
 import collaboratorLinks from "@utils/collaboratorLinks"
+import { canonicalKey } from "@utils/normalizeAuthor"
+import { getPubYear, formatPubMonthYear } from "@utils/formatDate"
 import venueTier from "@utils/venueTier"
 
 const thumbSizes = ({ width, height }) => {
   const aspect = width && height ? width / height : 16 / 9
-  const phone = Math.round(Math.min(106 * aspect, 340))
-  const wide = Math.round(Math.min(126 * aspect, 280))
+  const phone = Math.round(Math.min(108 * aspect, 340))
+  const wide = Math.round(Math.min(134 * aspect, 340))
   return `(max-width: 480px) ${phone}px, ${wide}px`
 }
 
@@ -65,274 +65,122 @@ const abstractSnippet = text => {
   return out
 }
 
-const ContentTypeButtonsContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0;
+const HeroBlock = styled.header`
   width: 100%;
-  max-width: 600px;
-  margin: 0 auto 28px;
-  padding: 8px 0 0;
-  border-bottom: 1px solid
-    ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
-`
+  margin: 0 0 28px;
+  padding-bottom: 0;
 
-const ContentTypeButton = styled.button`
-  position: relative;
-  background: transparent;
-  color: ${({ isActive, theme }) =>
-    isActive
-      ? theme.mode === "light"
-        ? "#1d1d1f"
-        : "#f5f5f7"
-      : theme.mode === "light"
-      ? "#6e6e73"
-      : "#a1a1a6"};
-  border: none;
-  border-radius: 0;
-  padding: 6px 0;
-  margin: 0 14px;
-  font-size: 0.78rem;
-  font-family: var(--font-mono);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: color 0.15s ease;
-  cursor: ${props => (props.isActive ? "default" : "pointer")};
-
-  /* Tablet: the sidebar leaves a narrow column, keep the three tabs on one row */
-  @media (min-width: 768px) and (max-width: 1023px) {
-    margin: 0 8px;
-    font-size: 0.72rem;
-    letter-spacing: 0.02em;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: ${({ isActive, theme }) =>
-      isActive
-        ? theme.mode === "light"
-          ? "#1d1d1f"
-          : "#f5f5f7"
-        : "transparent"};
-    transition: background-color 0.15s ease;
-  }
-
-  &:hover:not(:disabled) {
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-  }
-
-  &:focus-visible {
-    outline: 2px solid #0071e3;
-    outline-offset: 4px;
-  }
-
-  @media (max-width: 480px) {
-    margin: 0 8px;
-    font-size: 0.7rem;
-  }
-`
-
-const StyledFilters = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 130px 150px 130px;
-  gap: 10px;
-  margin: 10px auto 20px auto;
-  width: 100%;
-  max-width: 900px;
-  justify-content: center;
-
-  > * {
-    min-width: 0;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  /* Below wide desktop the column is too narrow for four controls in a row:
-     search gets its own row and the three selects share the next one */
-  @media (max-width: 1439px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-
-    input[type="search"] {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (max-width: 767px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  input[type="search"],
-  select {
-    background: ${({ theme }) =>
-      theme.mode === "light" ? "#f5f5f7" : "#161616"};
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-    border: 1px solid
-      ${({ theme }) => (theme.mode === "light" ? "#d2d2d7" : "#3d3d3d")};
-    border-radius: 8px;
-    padding: 9px 14px;
-    font-size: 0.84rem;
-    outline: none;
-    transition: border-color 0.2s ease;
-
-    &:focus {
-      border-color: #0071e3;
-    }
-
-    &::placeholder {
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    }
-  }
-
-  select {
-    cursor: pointer;
-  }
-`
-
-const IntroText = styled.p`
-  max-width: 900px;
-  margin: 0 auto 12px;
-  text-wrap: balance;
-
-  &:last-of-type {
-    margin-bottom: 24px;
-  }
-`
-
-const StyledFeaturedSection = styled.section`
-  margin: 0 auto 28px;
-  max-width: 900px;
-
-  h2 {
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    margin: 0 0 12px;
-    padding-left: 2px;
-  }
-`
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+    margin: 0 0 14px;
 
-const StyledSectionLabel = styled.h2`
-  scroll-margin-top: 90px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-  margin: 0 auto 12px;
-  padding-left: 2px;
-  max-width: 900px;
-`
-
-const ShowAllButton = styled.button`
-  display: block;
-  margin: 12px auto 4px;
-  background: none;
-  border: none;
-  color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-  font-size: 0.78rem;
-  font-family: var(--font-mono);
-  cursor: pointer;
-  padding: 6px 0;
-  transition: color 0.15s ease;
-
-  &:hover {
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-  }
-`
-
-// A real link (not a JS toggle) so crawlers reach the full paper index
-// from the home page; the in-page list only renders PUB_LIMIT papers.
-const PubIndexLink = styled.div`
-  align-self: center;
-  margin: 0 auto 4px;
-  text-align: center;
-  font-size: 0.78rem;
-  font-family: var(--font-mono);
-
-  a {
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-    text-decoration: none;
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 16px;
+      height: 1.5px;
+      background: ${({ theme }) => theme.colors[theme.mode].accent};
+    }
   }
 
-  a:hover {
-    text-decoration: underline;
+  .hero-statement {
+    font-family: var(--font-serif);
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+    margin: 0 0 16px;
+    max-width: 24ch;
+    font-optical-sizing: auto;
+    text-wrap: balance;
+
+    em {
+      font-style: italic;
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+      font-weight: 400;
+    }
+  }
+
+  .hero-sub {
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    margin: 0;
+    max-width: 60ch;
+
+    a {
+      color: ${({ theme }) => theme.colors[theme.mode].text};
+      text-decoration: underline;
+      text-decoration-color: ${({ theme }) =>
+        theme.colors[theme.mode].accentBorder};
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+
+      &:hover {
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
+        text-decoration-color: ${({ theme }) =>
+          theme.colors[theme.mode].accent};
+      }
+    }
   }
 `
 
 const ResearchMap = styled.nav`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 20px 28px;
   width: 100%;
-  max-width: 670px;
-  margin: 4px auto 28px;
+  margin: 0 0 40px;
 
-  @media (max-width: 480px) {
-    gap: 8px;
-
-    button {
-      padding: 10px 12px 11px;
-    }
-
-    .thread-label {
-      font-size: 0.88rem;
-    }
-
-    .thread-blurb {
-      display: none;
-    }
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   button {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: 5px;
     text-align: left;
-    padding: 12px 14px 13px;
-    border-radius: 10px;
-    border: 1px solid
-      ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2c2b29")};
-    background: ${({ theme }) =>
-      theme.mode === "light" ? "#fbfbfd" : "#171615"};
+    padding: 12px 0 4px;
+    border: none;
+    border-top: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    background: transparent;
     color: inherit;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease,
-      transform 0.15s ease;
+    position: relative;
+    transition: border-color 0.16s ease;
 
-    &:hover {
-      border-color: ${({ theme }) =>
-        theme.mode === "light" ? "#a1a1a6" : "#4a4845"};
+    &::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: ${({ theme }) => theme.colors[theme.mode].accent};
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &:hover::before,
+    &.active::before {
+      width: 100%;
     }
 
     &:focus-visible {
-      outline: 2px solid #0071e3;
-      outline-offset: 2px;
-    }
-
-    &.active {
-      border-color: ${({ theme }) =>
-        theme.mode === "light" ? "#0071e3" : "#2997ff"};
-      background: ${({ theme }) =>
-        theme.mode === "light" ? "#eef5fd" : "rgba(41, 151, 255, 0.10)"};
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      &:hover {
-        transform: translateY(-1px);
-      }
+      outline: 2px solid ${({ theme }) => theme.colors[theme.mode].accent};
+      outline-offset: 4px;
+      border-radius: 2px;
     }
   }
 
@@ -346,25 +194,28 @@ const ResearchMap = styled.nav`
 
   .thread-label {
     font-family: var(--font-serif);
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 500;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
     line-height: 1.25;
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-    text-wrap: balance;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+  }
+
+  button:hover .thread-label,
+  button.active .thread-label {
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
   }
 
   .thread-count {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    margin-top: auto;
-    padding-top: 6px;
+    gap: 3px;
     font-family: var(--font-mono);
     font-size: 0.66rem;
     letter-spacing: 0.02em;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#9a9894")};
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
 
     svg {
       width: 10px;
@@ -378,49 +229,256 @@ const ResearchMap = styled.nav`
   }
 
   button.active .thread-count {
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#2997ff")};
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
   }
 
   .thread-blurb {
-    font-size: 0.74rem;
-    line-height: 1.45;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#9a9894")};
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+  }
+`
+
+const ContentTypeButtonsContainer = styled.div`
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  width: 100%;
+  margin: 0 0 32px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+
+  @media (max-width: 480px) {
+    gap: 16px;
+  }
+`
+
+const ContentTypeButton = styled.button`
+  position: relative;
+  background: transparent;
+  color: ${({ $isActive, theme }) =>
+    $isActive
+      ? theme.colors[theme.mode].text
+      : theme.colors[theme.mode].textMuted};
+  border: none;
+  border-radius: 0;
+  padding: 8px 0 11px;
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  font-weight: ${({ $isActive }) => ($isActive ? 500 : 400)};
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.15s ease;
+  cursor: ${({ $isActive }) => ($isActive ? "default" : "pointer")};
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: ${({ $isActive, theme }) =>
+      $isActive ? theme.colors[theme.mode].accent : "transparent"};
+    transition: background-color 0.15s ease;
+  }
+
+  &:hover:not(:disabled) {
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors[theme.mode].accent};
+    outline-offset: 4px;
+  }
+`
+
+const StyledFilters = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 140px 120px;
+  gap: 8px;
+  margin: 0 0 22px;
+  width: 100%;
+
+  > * {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 1200px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    input[type="search"] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  input[type="search"],
+  select {
+    background: ${({ theme }) => theme.colors[theme.mode].surface};
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 4px;
+    padding: 8px 11px;
+    font-size: 0.82rem;
+    font-family: var(--font-sans);
+    outline: none;
+    transition: border-color 0.15s ease;
+
+    &:focus {
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+    }
+
+    &::placeholder {
+      color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+    }
+  }
+
+  select {
+    cursor: pointer;
+  }
+`
+
+const StyledFeaturedSection = styled.section`
+  margin: 0 0 44px;
+  width: 100%;
+  max-width: none;
+`
+
+const Subheading = styled.h2`
+  scroll-margin-top: 90px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: ${({ theme }) => theme.colors[theme.mode].text};
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+  width: 100%;
+
+  .sub-meta {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
   }
 `
 
 const FeaturedGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  max-width: 900px;
-  margin: 0 auto;
+  gap: 18px;
+  width: 100%;
 
-  @media (max-width: 720px) {
+  @media (max-width: 640px) {
     grid-template-columns: 1fr;
   }
 `
 
-const ActiveFilterNote = styled.span`
-  display: inline-flex;
+const ActiveFilterBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-left: 10px;
-  text-transform: none;
-  letter-spacing: 0;
+  gap: 8px;
+  margin: -10px 0 18px;
 
   button {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid
-      ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#2997ff")};
-    background: transparent;
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#2997ff")};
+    padding: 3px 9px;
+    border-radius: 3px;
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].accentBorder};
+    background: ${({ theme }) => theme.colors[theme.mode].accentSoft};
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     cursor: pointer;
+
+    &:hover {
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+    }
+  }
+`
+
+const EmptyState = styled.div`
+  padding: 28px 0;
+  color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  button {
+    background: transparent;
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
+    cursor: pointer;
+
+    &:hover {
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+    }
+  }
+`
+
+const ListFooterRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid ${({ theme }) => theme.colors[theme.mode].borderSubtle};
+`
+
+const ShowAllButton = styled.button`
+  background: none;
+  border: none;
+  color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
+  }
+`
+
+const PubIndexLink = styled.div`
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+
+  a {
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 1px;
+
+    &:hover {
+      color: ${({ theme }) => theme.colors[theme.mode].accentHover};
+      border-bottom-color: currentColor;
+    }
   }
 `
 
@@ -510,13 +568,9 @@ const Experience = () => {
   const jobsData = data.jobs.edges
   const publicationsData = data.publications.edges
   const educationData = data.education.edges
-  const revealContainer = useRef(null)
   const prefersReducedMotion = usePrefersReducedMotion()
   const [activeContentType, setActiveContentType] = useState("publications")
 
-  // Honor a tab signal from the URL hash on mount, the sidebar at
-  // runtime via the experience-tab custom event, and any later
-  // hashchange events (back/forward navigation).
   useEffect(() => {
     if (typeof window === "undefined") return
     const HASH_TO_TAB = { education: "education", experience: "jobs" }
@@ -540,15 +594,18 @@ const Experience = () => {
   const [expandedCards, setExpandedCards] = useState({})
   const [showAllPubs, setShowAllPubs] = useState(false)
   const [copiedBib, setCopiedBib] = useState(null)
+
   const copyBibtex = (key, bib) => {
     if (typeof navigator === "undefined" || !navigator.clipboard) return
-    navigator.clipboard.writeText(bib.trim()).then(() => {
-      setCopiedBib(key)
-      setTimeout(() => setCopiedBib(c => (c === key ? null : c)), 1600)
-    })
+    navigator.clipboard
+      .writeText(bib.trim())
+      .then(() => {
+        setCopiedBib(key)
+        setTimeout(() => setCopiedBib(c => (c === key ? null : c)), 1600)
+      })
+      .catch(() => {})
   }
 
-  // Publication filters
   const [pubQuery, setPubQuery] = useState("")
   const [pubYear, setPubYear] = useState("All")
   const [pubVenue, setPubVenue] = useState("All")
@@ -559,8 +616,8 @@ const Experience = () => {
   const pubYears = useMemo(() => {
     const set = new Set()
     publicationsData.forEach(({ node }) => {
-      const d = node.frontmatter.date
-      if (d) set.add(new Date(d).getFullYear())
+      const y = getPubYear(node.frontmatter.date)
+      if (y) set.add(y)
     })
     return Array.from(set).sort((a, b) => b - a)
   }, [publicationsData])
@@ -589,12 +646,23 @@ const Experience = () => {
       .sort((a, b) => a.node.frontmatter.featured - b.node.frontmatter.featured)
   }, [publicationsData])
 
+  const featuredSlugs = useMemo(
+    () =>
+      new Set(
+        featuredPublications
+          .map(({ node }) => node.frontmatter.slug)
+          .filter(Boolean)
+      ),
+    [featuredPublications]
+  )
+
   const filteredPublications = useMemo(() => {
     const q = pubQuery.trim().toLowerCase()
     return publicationsData.filter(({ node }) => {
       const fm = node.frontmatter
-      const y = fm.date ? new Date(fm.date).getFullYear().toString() : ""
-      const matchesYear = pubYear === "All" || y === String(pubYear)
+      const y = getPubYear(fm.date)
+      const matchesYear =
+        pubYear === "All" || String(y || "") === String(pubYear)
       const matchesVenue = pubVenue === "All" || fm.venue === pubVenue
       const matchesTag = pubTag === "All" || (fm.tags || []).includes(pubTag)
       const hay = `${fm.title || ""} ${fm.authors || ""} ${fm.venue || ""} ${(
@@ -613,6 +681,21 @@ const Experience = () => {
       )
     })
   }, [publicationsData, pubQuery, pubYear, pubVenue, pubTag, pubThread])
+
+  const hasActiveFilter =
+    pubQuery.trim() !== "" ||
+    pubYear !== "All" ||
+    pubVenue !== "All" ||
+    pubTag !== "All" ||
+    pubThread !== null
+
+  const resetFilters = () => {
+    setPubQuery("")
+    setPubYear("All")
+    setPubVenue("All")
+    setPubTag("All")
+    setPubThread(null)
+  }
 
   const threadCounts = useMemo(() => {
     const counts = {}
@@ -639,14 +722,6 @@ const Experience = () => {
     setTimeout(scrollToAllPubs, 50)
   }
 
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      return
-    }
-
-    sr.reveal(revealContainer.current, srConfig())
-  }, [prefersReducedMotion])
-
   const activeData =
     activeContentType === "jobs"
       ? jobsData
@@ -654,16 +729,17 @@ const Experience = () => {
       ? publicationsData
       : educationData
 
-  // Limit publications unless expanded (works on all devices)
-  const PUB_LIMIT = 5
-  const limitedPublications = !showAllPubs
-    ? filteredPublications.slice(0, PUB_LIMIT)
-    : filteredPublications
+  const PUB_LIMIT = 6
+  const limitedPublications =
+    !showAllPubs && !hasActiveFilter
+      ? filteredPublications.slice(0, PUB_LIMIT)
+      : filteredPublications
 
   const displayData =
     activeContentType === "publications" ? limitedPublications : activeData
 
-  const hasMorePubs = filteredPublications.length > PUB_LIMIT
+  const hasMorePubs =
+    !hasActiveFilter && filteredPublications.length > PUB_LIMIT
 
   const toggleCourses = i => {
     setShowCourses(prevState => ({
@@ -693,7 +769,7 @@ const Experience = () => {
       .filter(Boolean)
 
     return names.map((name, idx) => {
-      const key = name.toLowerCase()
+      const key = canonicalKey(name)
       const url = collaboratorLinks[key]
       const isMe = /jacob\s+dineen/i.test(name)
       const content = isMe ? (
@@ -718,28 +794,27 @@ const Experience = () => {
     const { frontmatter } = node
     const teaserInfo = (node.fields && node.fields.teaser) || {}
     const teaserSmall = teaserInfo.small ? withPrefix(teaserInfo.small) : null
-    const { venue, title, date } = frontmatter
-    const formatted = date
-      ? new Date(date).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-        })
-      : null
+    const { venue, title, date, slug } = frontmatter
+    const formatted = formatPubMonthYear(date) || null
     const isArxivPdf =
       frontmatter.paperurl && /arxiv\.org/.test(frontmatter.paperurl)
 
     const isFeaturedInMainList =
       typeof frontmatter.featured === "number" && !inFeaturedRow
 
+    // Keep view-transition-name strictly unique per page (avoid duplicate on featured + main list)
+    const shouldAttachTransitionName =
+      slug && (inFeaturedRow || !featuredSlugs.has(slug))
+
     return (
       <PublicationListItem
         key={key}
-        featuredAccent={isFeaturedInMainList}
+        $featuredAccent={isFeaturedInMainList}
         $featuredCard={inFeaturedRow}
       >
         {inFeaturedRow && frontmatter.teaser && (
           <TransitionLink
-            to={frontmatter.slug || "/"}
+            to={slug || "/"}
             className="thumb"
             aria-label={`Read more about ${title}`}
             tabIndex={-1}
@@ -759,9 +834,6 @@ const Experience = () => {
                       .join(", ")
                   : undefined
               }
-              // The thumbnail box is a fixed height (106px inside on
-              // phones, 126px otherwise), so a wide figure is as wide as
-              // that height allows, capped by the 280px card.
               sizes={thumbSizes(teaserInfo)}
               width={teaserInfo.width}
               height={teaserInfo.height}
@@ -771,18 +843,22 @@ const Experience = () => {
             />
           </TransitionLink>
         )}
-        {frontmatter.slug ? (
+        {slug ? (
           <span
             className="title"
-            style={{
-              viewTransitionName: `pub-title-${frontmatter.slug.replace(
-                /\W+/g,
-                "-"
-              )}`,
-            }}
+            style={
+              shouldAttachTransitionName
+                ? {
+                    viewTransitionName: `pub-title-${slug.replace(
+                      /\W+/g,
+                      "-"
+                    )}`,
+                  }
+                : undefined
+            }
           >
             <TransitionLink
-              to={frontmatter.slug}
+              to={slug}
               style={{ textDecoration: "none", color: "inherit" }}
             >
               {title || "N/A"}
@@ -819,6 +895,8 @@ const Experience = () => {
         <div className="meta">
           {venue && <span className={`chip ${venueTier(venue)}`}>{venue}</span>}
           {formatted && <span className="date">{formatted}</span>}
+        </div>
+        <div className="actions">
           {frontmatter.arxiv && (
             <a
               href={frontmatter.arxiv}
@@ -829,7 +907,7 @@ const Experience = () => {
               aria-label={`arxiv — ${title}`}
             >
               <IconArxiv />
-              <span>arxiv</span>
+              <span>arXiv</span>
             </a>
           )}
           {frontmatter.arxiv && (
@@ -845,7 +923,7 @@ const Experience = () => {
               aria-label={`alphaxiv — ${title}`}
             >
               <IconAlphaxiv />
-              <span>alphaxiv</span>
+              <span>alphaXiv</span>
             </a>
           )}
           {frontmatter.paperurl && (!isArxivPdf || !frontmatter.arxiv) && (
@@ -858,7 +936,7 @@ const Experience = () => {
               aria-label={`pdf — ${title}`}
             >
               <IconExternal />
-              <span>pdf</span>
+              <span>PDF</span>
             </a>
           )}
           {frontmatter.slides && (
@@ -871,7 +949,7 @@ const Experience = () => {
               aria-label={`slides — ${title}`}
             >
               <IconSlides />
-              <span>slides</span>
+              <span>Slides</span>
             </a>
           )}
           {frontmatter.code && (
@@ -884,7 +962,7 @@ const Experience = () => {
               aria-label={`code — ${title}`}
             >
               <IconGitHub />
-              <span>code</span>
+              <span>Code</span>
             </a>
           )}
           {frontmatter.bibtex && (
@@ -895,16 +973,16 @@ const Experience = () => {
               title="Copy BibTeX"
               aria-label={`copy bibtex — ${title}`}
             >
-              <span>{copiedBib === key ? "copied ✓" : "bibtex"}</span>
+              <span>{copiedBib === key ? "Copied ✓" : "BibTeX"}</span>
             </button>
           )}
-          {frontmatter.slug && (
+          {slug && (
             <TransitionLink
-              to={frontmatter.slug}
+              to={slug}
               className="chip-link"
               aria-label={`details — ${title}`}
             >
-              <span>details</span>
+              <span>Details</span>
               <IconChevronRight />
             </TransitionLink>
           )}
@@ -929,19 +1007,35 @@ const Experience = () => {
   }
 
   return (
-    <StyledJobsSection id="experience" ref={revealContainer}>
+    <StyledJobsSection id="experience">
       <StyledText>
-        <IntroText>
-          Reasoning, alignment, and controllability in LLMs at{" "}
-          <a
-            href="https://arc-asu.github.io/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            ASU&apos;s ARC Lab
-          </a>
-          .
-        </IntroText>
+        <HeroBlock>
+          <p className="eyebrow">Arizona State University · ARC Lab</p>
+          <p className="hero-statement">
+            Studying how frontier models <em>reason</em>, align, and improvise
+            beyond their instructions.
+          </p>
+          <p className="hero-sub">
+            CS PhD researcher at{" "}
+            <a
+              href="https://arc-asu.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ASU&apos;s ARC Lab
+            </a>{" "}
+            (advised by{" "}
+            <a
+              href={collaboratorLinks["ben zhou"]}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ben Zhou
+            </a>
+            ), working on LLM post-training, RL for reasoning, agentic control,
+            and evaluation.
+          </p>
+        </HeroBlock>
 
         <ResearchMap aria-label="Research threads">
           {RESEARCH_THREADS.map(t => (
@@ -952,17 +1046,19 @@ const Experience = () => {
               aria-pressed={pubThread === t.id}
               onClick={() => selectThread(t.id)}
             >
-              <span className="thread-label">{t.label}</span>
-              <span className="thread-blurb">{t.blurb}</span>
-              <span className="thread-count">
-                {threadCounts[t.id]} papers
-                <IconChevronRight />
+              <span className="thread-head">
+                <span className="thread-label">{t.label}</span>
+                <span className="thread-count">
+                  {threadCounts[t.id]}
+                  <IconChevronRight />
+                </span>
               </span>
+              <span className="thread-blurb">{t.blurb}</span>
             </button>
           ))}
         </ResearchMap>
 
-        <ContentTypeButtonsContainer>
+        <ContentTypeButtonsContainer role="tablist" aria-label="Profile views">
           {[
             { id: "publications", label: "Publications", hash: "" },
             { id: "education", label: "Education", hash: "education" },
@@ -970,6 +1066,9 @@ const Experience = () => {
           ].map(({ id, label, hash }) => (
             <ContentTypeButton
               key={id}
+              type="button"
+              role="tab"
+              aria-selected={activeContentType === id}
               onClick={() => {
                 setActiveContentType(id)
                 if (
@@ -982,7 +1081,7 @@ const Experience = () => {
                 }
               }}
               disabled={activeContentType === id}
-              isActive={activeContentType === id}
+              $isActive={activeContentType === id}
             >
               {label}
             </ContentTypeButton>
@@ -990,59 +1089,15 @@ const Experience = () => {
         </ContentTypeButtonsContainer>
 
         <div className="inner">
-          {activeContentType === "publications" && (
-            <StyledFilters>
-              <input
-                type="search"
-                placeholder="Search title, authors, venue…"
-                value={pubQuery}
-                onChange={e => setPubQuery(e.target.value)}
-                aria-label="Search publications"
-              />
-              <select
-                value={pubYear}
-                onChange={e => setPubYear(e.target.value)}
-                aria-label="Filter by year"
-              >
-                <option value="All">All years</option>
-                {pubYears.map(y => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={pubVenue}
-                onChange={e => setPubVenue(e.target.value)}
-                aria-label="Filter by venue"
-              >
-                <option value="All">All venues</option>
-                {pubVenues.map(v => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-              {pubTags.length > 0 && (
-                <select
-                  value={pubTag}
-                  onChange={e => setPubTag(e.target.value)}
-                  aria-label="Filter by tag"
-                >
-                  <option value="All">All tags</option>
-                  {pubTags.map(t => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </StyledFilters>
-          )}
           {activeContentType === "publications" &&
             featuredPublications.length > 0 && (
               <StyledFeaturedSection>
-                <h2>Selected work</h2>
+                <Subheading>
+                  <span>Selected work</span>
+                  <span className="sub-meta">
+                    {featuredPublications.length} highlighted
+                  </span>
+                </Subheading>
                 <FeaturedGrid>
                   {featuredPublications.map(({ node }, i) =>
                     renderPublicationCard(node, `featured-${i}`, true)
@@ -1050,114 +1105,203 @@ const Experience = () => {
                 </FeaturedGrid>
               </StyledFeaturedSection>
             )}
+
           {activeContentType === "publications" && (
-            <StyledSectionLabel id="all-publications" ref={allPubsRef}>
-              All publications
-              {pubThread && (
-                <ActiveFilterNote>
-                  <button type="button" onClick={() => setPubThread(null)}>
-                    {RESEARCH_THREADS.find(t => t.id === pubThread).label} ✕
-                  </button>
-                </ActiveFilterNote>
-              )}
-              {pubYear !== "All" && (
-                <ActiveFilterNote>
-                  <button type="button" onClick={() => setPubYear("All")}>
-                    {pubYear} ✕
-                  </button>
-                </ActiveFilterNote>
-              )}
-            </StyledSectionLabel>
-          )}
-          <StyledTabList>
-            {displayData.map(({ node }, i) => {
-              if (activeContentType === "publications") {
-                return renderPublicationCard(node, i)
-              }
-              const { frontmatter } = node
-              const { company, venue, title } = frontmatter
+            <>
+              <Subheading id="all-publications" ref={allPubsRef}>
+                <span>All publications</span>
+                <span className="sub-meta">
+                  {filteredPublications.length} of {publicationsData.length}{" "}
+                  papers
+                </span>
+              </Subheading>
 
-              const isJob = activeContentType === "jobs"
-              const cardTitle = isJob ? title : frontmatter.degree
-              const cardSubtitle = isJob ? company : venue
-              const range = frontmatter.range
-              const gpa = frontmatter.gpa
-              const technologies = frontmatter.technologies
-              const html = node.html
-              const cardKey = `${activeContentType}-${i}`
-              const bulletCount = countBullets(html)
-              const isCollapsible = bulletCount > 4
-              const isExpanded = !!expandedCards[cardKey]
+              <StyledFilters>
+                <input
+                  type="search"
+                  placeholder="Filter by title, author, venue, or tag…"
+                  value={pubQuery}
+                  onChange={e => setPubQuery(e.target.value)}
+                  aria-label="Search publications"
+                />
+                <select
+                  value={pubYear}
+                  onChange={e => setPubYear(e.target.value)}
+                  aria-label="Filter by year"
+                >
+                  <option value="All">All years</option>
+                  {pubYears.map(y => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={pubVenue}
+                  onChange={e => setPubVenue(e.target.value)}
+                  aria-label="Filter by venue"
+                >
+                  <option value="All">All venues</option>
+                  {pubVenues.map(v => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+                {pubTags.length > 0 && (
+                  <select
+                    value={pubTag}
+                    onChange={e => setPubTag(e.target.value)}
+                    aria-label="Filter by tag"
+                  >
+                    <option value="All">All tags</option>
+                    {pubTags.map(t => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </StyledFilters>
 
-              return (
-                <EntryListItem key={i}>
-                  <span className="title">{cardTitle || "N/A"}</span>
-                  {cardSubtitle && (
-                    <span className="subtitle">{cardSubtitle}</span>
-                  )}
-                  {(range || gpa) && (
-                    <div className="meta">
-                      {range && <span className="chip">{range}</span>}
-                      {gpa && <span className="chip">GPA {gpa}</span>}
-                    </div>
-                  )}
-                  {html && (
-                    <div
-                      className={`body${
-                        isCollapsible && !isExpanded ? " collapsed" : ""
-                      }`}
-                      dangerouslySetInnerHTML={{ __html: html }}
-                    />
-                  )}
-                  {isCollapsible && (
-                    <button
-                      className={`card-toggle${isExpanded ? " expanded" : ""}`}
-                      onClick={() => toggleCard(cardKey)}
-                    >
-                      <span>{isExpanded ? "Show less" : "Show more"}</span>
-                      <IconChevronRight />
+              {hasActiveFilter && (
+                <ActiveFilterBar>
+                  {pubThread && (
+                    <button type="button" onClick={() => setPubThread(null)}>
+                      {RESEARCH_THREADS.find(t => t.id === pubThread).label} ✕
                     </button>
                   )}
-                  {!isJob && technologies && technologies.length > 0 && (
-                    <div className="coursework">
-                      <button
-                        className={`coursework-toggle${
-                          showCourses[i] ? " expanded" : ""
-                        }`}
-                        onClick={() => toggleCourses(i)}
-                      >
-                        <span>
-                          {showCourses[i]
-                            ? "Hide coursework"
-                            : "Show coursework"}
-                        </span>
-                        <IconChevronRight />
-                      </button>
-                      {showCourses[i] && (
-                        <p className="coursework-list">
-                          {technologies.map(tech => tech.name).join(" · ")}
-                        </p>
+                  {pubYear !== "All" && (
+                    <button type="button" onClick={() => setPubYear("All")}>
+                      {pubYear} ✕
+                    </button>
+                  )}
+                  {pubVenue !== "All" && (
+                    <button type="button" onClick={() => setPubVenue("All")}>
+                      {pubVenue} ✕
+                    </button>
+                  )}
+                  {pubTag !== "All" && (
+                    <button type="button" onClick={() => setPubTag("All")}>
+                      #{pubTag} ✕
+                    </button>
+                  )}
+                </ActiveFilterBar>
+              )}
+            </>
+          )}
+
+          {activeContentType === "publications" && displayData.length === 0 ? (
+            <EmptyState>
+              <span>No publications match the current filters.</span>
+              <button type="button" onClick={resetFilters}>
+                Reset filters
+              </button>
+            </EmptyState>
+          ) : (
+            <StyledTabList>
+              {displayData.map(({ node }, i) => {
+                if (activeContentType === "publications") {
+                  return renderPublicationCard(node, i)
+                }
+                const { frontmatter } = node
+                const { company, venue, title } = frontmatter
+
+                const isJob = activeContentType === "jobs"
+                const cardTitle = isJob ? title : frontmatter.degree
+                const cardSubtitle = isJob ? company : venue
+                const range = frontmatter.range
+                const gpa = frontmatter.gpa
+                const technologies = frontmatter.technologies
+                const html = node.html
+                const cardKey = `${activeContentType}-${i}`
+                const bulletCount = countBullets(html)
+                const isCollapsible = bulletCount > 4
+                const isExpanded = !!expandedCards[cardKey]
+
+                return (
+                  <EntryListItem key={i}>
+                    <div className="entry-header">
+                      <span className="title">{cardTitle || "N/A"}</span>
+                      {(range || gpa) && (
+                        <div className="meta">
+                          {range && <span className="chip">{range}</span>}
+                          {gpa && <span className="chip">GPA {gpa}</span>}
+                        </div>
                       )}
                     </div>
-                  )}
-                </EntryListItem>
-              )
-            })}
-          </StyledTabList>
-
-          {activeContentType === "publications" && hasMorePubs && (
-            <ShowAllButton onClick={() => setShowAllPubs(!showAllPubs)}>
-              {showAllPubs
-                ? "Show less"
-                : `Show all ${filteredPublications.length} publications`}
-            </ShowAllButton>
+                    {cardSubtitle && (
+                      <span className="subtitle">{cardSubtitle}</span>
+                    )}
+                    {html && (
+                      <div
+                        className={`body${
+                          isCollapsible && !isExpanded ? " collapsed" : ""
+                        }`}
+                        dangerouslySetInnerHTML={{ __html: html }}
+                      />
+                    )}
+                    {isCollapsible && (
+                      <button
+                        type="button"
+                        className={`card-toggle${
+                          isExpanded ? " expanded" : ""
+                        }`}
+                        onClick={() => toggleCard(cardKey)}
+                      >
+                        <span>{isExpanded ? "Show less" : "Show more"}</span>
+                        <IconChevronRight />
+                      </button>
+                    )}
+                    {!isJob && technologies && technologies.length > 0 && (
+                      <div className="coursework">
+                        <button
+                          type="button"
+                          className={`coursework-toggle${
+                            showCourses[i] ? " expanded" : ""
+                          }`}
+                          onClick={() => toggleCourses(i)}
+                        >
+                          <span>
+                            {showCourses[i]
+                              ? "Hide coursework"
+                              : "Show coursework"}
+                          </span>
+                          <IconChevronRight />
+                        </button>
+                        {showCourses[i] && (
+                          <p className="coursework-list">
+                            {technologies.map(tech => tech.name).join(" · ")}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </EntryListItem>
+                )
+              })}
+            </StyledTabList>
           )}
+
           {activeContentType === "publications" && (
-            <PubIndexLink>
-              <TransitionLink to="/publications">
-                Publication index, with abstracts &rarr;
-              </TransitionLink>
-            </PubIndexLink>
+            <ListFooterRow>
+              {hasMorePubs ? (
+                <ShowAllButton
+                  type="button"
+                  onClick={() => setShowAllPubs(!showAllPubs)}
+                >
+                  {showAllPubs
+                    ? "Show fewer"
+                    : `Show all ${filteredPublications.length} publications ↓`}
+                </ShowAllButton>
+              ) : (
+                <span />
+              )}
+              <PubIndexLink>
+                <TransitionLink to="/publications">
+                  Full index with abstracts &rarr;
+                </TransitionLink>
+              </PubIndexLink>
+            </ListFooterRow>
           )}
         </div>
       </StyledText>

@@ -1,11 +1,8 @@
-import React, { useEffect, useRef } from "react"
+import React from "react"
 import PropTypes from "prop-types"
 import { Link } from "gatsby"
 import { StaticImage } from "gatsby-plugin-image"
 import styled from "styled-components"
-import { srConfig } from "@config"
-import sr from "@utils/sr"
-import { usePrefersReducedMotion } from "@hooks"
 import {
   IconGitHub,
   IconSemanticScholar,
@@ -19,9 +16,9 @@ import {
   IconGScholarMono,
 } from "@components/icons/mono"
 
-const SidebarIcons = styled.aside`
+const SidebarIcons = styled.div`
   display: flex;
-  gap: 4px;
+  gap: 2px;
   justify-content: center;
   flex-wrap: nowrap;
 
@@ -37,12 +34,12 @@ const SidebarIcons = styled.aside`
     height: 28px;
     background: transparent;
     border: none;
-    border-radius: 6px;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    transition: color 0.2s ease;
+    border-radius: 4px;
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+    transition: color 0.16s ease;
 
     &:hover {
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
 
     &:after {
@@ -50,33 +47,33 @@ const SidebarIcons = styled.aside`
     }
 
     @media (min-width: 768px) {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
     }
   }
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
 
     @media (min-width: 768px) {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
     }
   }
 `
 
-const StyledAboutSection = styled.section`
+const StyledAboutSection = styled.div`
   width: 100%;
   margin: 0 auto;
   background: transparent;
-  padding: 0 !important;
+  padding: 0;
 
   .inner {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     padding: 0;
     width: 100%;
   }
@@ -84,15 +81,14 @@ const StyledAboutSection = styled.section`
   @media (max-width: 767px) {
     .inner {
       flex-direction: row;
-      gap: 14px;
+      gap: 12px;
       padding: 0;
     }
   }
 
   @media (min-width: 768px) {
     .inner {
-      gap: 16px;
-      padding: 0;
+      gap: 14px;
     }
   }
 `
@@ -111,17 +107,17 @@ const StyledText = styled.div`
 
   .site-name {
     font-family: var(--font-serif);
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     font-weight: 500;
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-    margin: 0 0 4px 0;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+    margin: 0 0 3px 0;
     line-height: 1.15;
     letter-spacing: -0.02em;
     font-optical-sizing: auto;
 
     @media (min-width: 768px) {
-      font-size: clamp(1.85rem, 3.2vw, 2.3rem);
-      margin: 0 0 8px 0;
+      font-size: clamp(1.65rem, 2.6vw, 2rem);
+      margin: 0 0 6px 0;
     }
 
     a {
@@ -134,49 +130,42 @@ const StyledText = styled.div`
       }
 
       &:hover {
-        color: ${({ theme }) =>
-          theme.mode === "light" ? "#0071e3" : "#3a9bff"};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
       }
     }
   }
 
   .tagline {
-    font-family: var(--font-serif);
-    font-optical-sizing: auto;
-    font-size: 0.76rem;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
     font-weight: 400;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-    margin: 0 0 10px 0;
-    line-height: 1.4;
-    letter-spacing: 0;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    margin: 0 0 8px 0;
+    line-height: 1.45;
 
     @media (min-width: 768px) {
-      font-size: 1rem;
-      margin: 0 0 18px 0;
+      font-size: 0.84rem;
+      margin: 0 0 14px 0;
     }
-  }
-
-  p {
-    display: none;
   }
 `
 
 const StyledPic = styled.div`
   position: relative;
-  width: 60px;
-  min-width: 60px;
+  width: 52px;
+  min-width: 52px;
   display: flex;
   justify-content: center;
   flex-shrink: 0;
 
   @media (min-width: 768px) {
-    width: 150px;
-    min-width: 150px;
+    width: 132px;
+    min-width: 132px;
   }
 
   @media (min-width: 1080px) {
-    width: 170px;
-    min-width: 170px;
+    width: 148px;
+    min-width: 148px;
   }
 
   a {
@@ -184,14 +173,16 @@ const StyledPic = styled.div`
     position: relative;
     width: 100%;
     border-radius: 50%;
-    transition: opacity 0.15s ease;
+    padding: 3px;
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    transition: border-color 0.18s ease, opacity 0.18s ease;
 
     &:after {
       display: none;
     }
 
     &:hover {
-      opacity: 0.85;
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
   }
 
@@ -204,86 +195,93 @@ const StyledPic = styled.div`
 
 const About = ({ isHome = true }) => {
   const NameTag = isHome ? "h1" : "div"
-  const revealContainer = useRef(null)
-  const prefersReducedMotion = usePrefersReducedMotion()
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      return
-    }
-
-    sr.reveal(revealContainer.current, srConfig())
-  }, [prefersReducedMotion])
 
   return (
-    <>
-      <StyledAboutSection id="about" ref={revealContainer}>
-        <div className="inner">
-          <StyledPic>
-            <Link to="/" aria-label="Home">
-              <StaticImage
-                className="img"
-                src="../../images/me.jpg"
-                width={340}
-                quality={80}
-                formats={["AUTO", "WEBP", "AVIF"]}
-                alt="Headshot"
-              />
-            </Link>
-          </StyledPic>
-          <StyledText>
-            <NameTag className="site-name">
-              <Link to="/">Jacob Dineen</Link>
-            </NameTag>
-            <div className="tagline">
-              PhD Student, ASU &middot; AI/ML Engineer &amp; Researcher
-            </div>
-            <SidebarIcons>
-              <a href="https://github.com/jacobdineen" aria-label="GitHub">
-                <IconGitHub />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/jacobdineen/"
-                aria-label="Linkedin"
-              >
-                <IconLinkedinMono />
-              </a>
-              <a href="https://x.com/jakedineenasu" aria-label="Twitter">
-                <IconTwitter />
-              </a>
-              <a
-                href="https://scholar.google.com/citations?user=2sYaEtQAAAAJ&hl=en"
-                aria-label="Google Scholar"
-              >
-                <IconGScholarMono />
-              </a>
-              <a
-                href="https://www.semanticscholar.org/author/Jacob-Dineen/1576998836"
-                aria-label="Semantic Scholar"
-              >
-                <IconSemanticScholar />
-              </a>
-              <a
-                href="https://orcid.org/0000-0002-0013-0740"
-                aria-label="ORCID"
-              >
-                <IconOrcid />
-              </a>
-              <a
-                href="https://www.alphaxiv.org/@jacob-dineen"
-                aria-label="alphaXiv"
-              >
-                <IconAlphaxiv />
-              </a>
-
-              <a href="mailto:jdineen@asu.edu" aria-label="Send email">
-                <IconMail />
-              </a>
-            </SidebarIcons>
-          </StyledText>
-        </div>
-      </StyledAboutSection>
-    </>
+    <StyledAboutSection id="about">
+      <div className="inner">
+        <StyledPic>
+          <Link to="/" aria-label="Home">
+            <StaticImage
+              className="img"
+              src="../../images/me.jpg"
+              width={340}
+              quality={85}
+              formats={["AUTO", "WEBP", "AVIF"]}
+              alt="Jacob Dineen"
+            />
+          </Link>
+        </StyledPic>
+        <StyledText>
+          <NameTag className="site-name">
+            <Link to="/">Jacob Dineen</Link>
+          </NameTag>
+          <div className="tagline">
+            CS PhD Student, ASU &middot; AI Safety &amp; Post-Training
+          </div>
+          <SidebarIcons aria-label="Social and academic profiles">
+            <a
+              href="https://github.com/jacobdineen"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+            >
+              <IconGitHub />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/jacobdineen/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+            >
+              <IconLinkedinMono />
+            </a>
+            <a
+              href="https://x.com/jakedineenasu"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="X (Twitter)"
+            >
+              <IconTwitter />
+            </a>
+            <a
+              href="https://scholar.google.com/citations?user=2sYaEtQAAAAJ&hl=en"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Google Scholar"
+            >
+              <IconGScholarMono />
+            </a>
+            <a
+              href="https://www.semanticscholar.org/author/Jacob-Dineen/1576998836"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Semantic Scholar"
+            >
+              <IconSemanticScholar />
+            </a>
+            <a
+              href="https://orcid.org/0000-0002-0013-0740"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="ORCID"
+            >
+              <IconOrcid />
+            </a>
+            <a
+              href="https://www.alphaxiv.org/@jacob-dineen"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="alphaXiv"
+            >
+              <IconAlphaxiv />
+            </a>
+            <a href="mailto:jdineen@asu.edu" aria-label="Send email">
+              <IconMail />
+            </a>
+          </SidebarIcons>
+        </StyledText>
+      </div>
+    </StyledAboutSection>
   )
 }
 

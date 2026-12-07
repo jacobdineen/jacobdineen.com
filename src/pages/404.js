@@ -3,44 +3,42 @@ import { Link, graphql } from "gatsby"
 import PropTypes from "prop-types"
 import styled from "styled-components"
 import { Layout, Seo } from "@components"
+import { getPubYear } from "@utils/formatDate"
 import TransitionLink from "@utils/TransitionLink"
 
-const StyledMain = styled.main`
+const StyledPageContainer = styled.div`
+  width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 80px 24px 60px;
-
-  @media (max-width: 768px) {
-    padding: 48px 16px;
-  }
+  padding: 24px 0 60px;
 `
 
 const Header = styled.header`
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 
   .code {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
     margin-bottom: 8px;
   }
 
   h1 {
     font-family: var(--font-serif);
-    font-size: clamp(2rem, 6vw, 3rem);
+    font-size: clamp(2rem, 5vw, 2.75rem);
     font-weight: 500;
-    letter-spacing: -0.02em;
-    margin-bottom: 14px;
+    letter-spacing: -0.025em;
+    margin: 0 0 12px;
     line-height: 1.15;
     font-optical-sizing: auto;
   }
 
   .attempted {
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     font-size: 0.92rem;
-    line-height: 1.5;
+    line-height: 1.55;
 
     code {
       font-family: var(--font-mono);
@@ -48,33 +46,31 @@ const Header = styled.header`
       padding: 2px 6px;
       border-radius: 4px;
       background: ${({ theme }) =>
-        theme.mode === "light" ? "#f5f5f7" : "#1d1d1f"};
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+        theme.colors[theme.mode].backgroundSecondary};
+      color: ${({ theme }) => theme.colors[theme.mode].text};
     }
   }
 `
 
 const Search = styled.input`
   width: 100%;
-  background: ${({ theme }) =>
-    theme.mode === "light" ? "#f5f5f7" : "#161616"};
-  color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
-  border: 1px solid
-    ${({ theme }) => (theme.mode === "light" ? "#d2d2d7" : "#2d2d2d")};
-  border-radius: 10px;
-  padding: 12px 16px;
-  font-size: 0.95rem;
+  background: ${({ theme }) => theme.colors[theme.mode].surface};
+  color: ${({ theme }) => theme.colors[theme.mode].text};
+  border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+  border-radius: 5px;
+  padding: 11px 14px;
+  font-size: 0.94rem;
   font-family: var(--font-sans);
   outline: none;
   transition: border-color 0.15s ease;
   margin-bottom: 24px;
 
   &:focus {
-    border-color: #0071e3;
+    border-color: ${({ theme }) => theme.colors[theme.mode].accent};
   }
 
   &::placeholder {
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
   }
 `
 
@@ -83,7 +79,7 @@ const SectionLabel = styled.h2`
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+  color: ${({ theme }) => theme.colors[theme.mode].textMuted};
   margin: 24px 0 10px;
   font-weight: 500;
 `
@@ -94,24 +90,28 @@ const ResultList = styled.ul`
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
 
   li {
+    border-bottom: 1px solid
+      ${({ theme }) => theme.colors[theme.mode].borderSubtle};
+
+    &:last-child {
+      border-bottom: none;
+    }
+
     a {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      padding: 8px 12px;
-      border-radius: 6px;
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+      padding: 10px 0;
+      color: ${({ theme }) => theme.colors[theme.mode].text};
       text-decoration: none;
-      font-size: 0.9rem;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
 
       &:hover {
-        background: ${({ theme }) =>
-          theme.mode === "light" ? "#f5f5f7" : "#1d1d1f"};
-        color: ${({ theme }) =>
-          theme.mode === "light" ? "#0071e3" : "#3a9bff"};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
       }
 
       &:after {
@@ -122,7 +122,7 @@ const ResultList = styled.ul`
     .meta {
       font-family: var(--font-mono);
       font-size: 0.7rem;
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+      color: ${({ theme }) => theme.colors[theme.mode].textMuted};
       flex-shrink: 0;
     }
 
@@ -142,25 +142,25 @@ const ResultList = styled.ul`
 const QuickLinks = styled.nav`
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-top: 24px;
 
   a {
     display: inline-flex;
     align-items: center;
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid
-      ${({ theme }) => (theme.mode === "light" ? "#d2d2d7" : "#2d2d2d")};
-    color: ${({ theme }) => (theme.mode === "light" ? "#48484a" : "#a1a1a6")};
+    padding: 6px 13px;
+    border-radius: 4px;
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    background: ${({ theme }) => theme.colors[theme.mode].surface};
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     text-decoration: none;
     transition: color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
-      color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
-      border-color: #0071e3;
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
 
     &:after {
@@ -193,11 +193,11 @@ const NotFoundPage = ({ location, data }) => {
   }, [initialQuery])
 
   const items = useMemo(() => {
-    const pubs = data.publications.edges
+    return data.publications.edges
       .filter(({ node }) => node.frontmatter.slug)
       .map(({ node }) => {
         const fm = node.frontmatter
-        const year = fm.date ? new Date(fm.date).getFullYear() : ""
+        const year = getPubYear(fm.date) || ""
         return {
           type: "publication",
           title: fm.title,
@@ -206,19 +206,6 @@ const NotFoundPage = ({ location, data }) => {
           searchText: `${fm.title || ""} ${(fm.tags || []).join(" ")}`,
         }
       })
-    const posts = data.posts.edges
-      .filter(({ node }) => node.frontmatter.slug)
-      .map(({ node }) => {
-        const fm = node.frontmatter
-        return {
-          type: "post",
-          title: fm.title,
-          path: fm.slug,
-          meta: fm.description || "",
-          searchText: `${fm.title || ""} ${fm.description || ""}`,
-        }
-      })
-    return [...pubs, ...posts]
   }, [data])
 
   const matches = useMemo(() => {
@@ -236,7 +223,7 @@ const NotFoundPage = ({ location, data }) => {
 
   return (
     <Layout location={location}>
-      <StyledMain>
+      <StyledPageContainer>
         <Header>
           <div className="code">404</div>
           <h1>Couldn&apos;t find that page.</h1>
@@ -252,9 +239,8 @@ const NotFoundPage = ({ location, data }) => {
           type="search"
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder="Search publications and posts…"
-          aria-label="Search the site"
-          autoFocus
+          placeholder="Search publications…"
+          aria-label="Search publications"
         />
 
         {matches.length > 0 ? (
@@ -292,7 +278,7 @@ const NotFoundPage = ({ location, data }) => {
           <Link to="/publications">All publications</Link>
           <Link to="/collaborators">Collaborators</Link>
         </QuickLinks>
-      </StyledMain>
+      </StyledPageContainer>
     </Layout>
   )
 }
@@ -318,23 +304,6 @@ export const pageQuery = graphql`
             venue
             date
             tags
-          }
-        }
-      }
-    }
-    posts: allMarkdownRemark(
-      filter: {
-        fileAbsolutePath: { regex: "/content/posts/" }
-        frontmatter: { draft: { ne: true } }
-      }
-      sort: { frontmatter: { date: DESC } }
-    ) {
-      edges {
-        node {
-          frontmatter {
-            title
-            slug
-            description
           }
         }
       }

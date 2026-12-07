@@ -5,20 +5,17 @@ import styled from "styled-components"
 import { Layout, Seo } from "@components"
 import collaboratorLinks from "@utils/collaboratorLinks"
 import { canonicalKey, canonicalDisplay } from "@utils/normalizeAuthor"
+import { getPubYear } from "@utils/formatDate"
 import TransitionLink from "@utils/TransitionLink"
 
 const ME_KEY = "jacob dineen"
 
-const StyledMain = styled.main`
-  max-width: 1100px;
+const StyledPageContainer = styled.div`
+  width: 100%;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 24px 24px 48px;
+  padding: 0 0 48px;
 
-  @media (max-width: 768px) {
-    padding: 28px 16px;
-  }
-
-  /* Opt out of the global section spacing meant for homepage sections */
   section {
     margin: 0;
     padding: 0;
@@ -26,22 +23,25 @@ const StyledMain = styled.main`
   }
 
   header {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
     h1 {
       font-family: var(--font-serif);
-      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      font-size: clamp(1.85rem, 4vw, 2.4rem);
       font-weight: 500;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
       font-optical-sizing: auto;
     }
 
     .subtitle {
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-      font-size: 0.88rem;
-      max-width: 640px;
-      line-height: 1.5;
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+      font-size: 0.92rem;
+      max-width: 60ch;
+      line-height: 1.55;
+      margin: 0;
     }
   }
 `
@@ -51,8 +51,8 @@ const TierLabel = styled.h2`
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-  margin: 32px 0 12px;
+  color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+  margin: 32px 0 14px;
   font-weight: 500;
 
   &:first-of-type {
@@ -60,7 +60,7 @@ const TierLabel = styled.h2`
   }
 
   .count {
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     margin-left: 6px;
     text-transform: none;
     letter-spacing: 0;
@@ -72,24 +72,21 @@ const Grid = styled.ul`
   margin: 0 0 8px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 12px;
 `
 
 const Card = styled.li`
-  padding: 14px 16px;
-  border-radius: 8px;
-  border: 1px solid
-    ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
-  background: ${({ theme }) =>
-    theme.mode === "light" ? "#ffffff" : "#161616"};
-  transition: border-color 0.1s ease;
+  padding: 15px 16px;
+  border-radius: 6px;
+  border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+  background: ${({ theme }) => theme.colors[theme.mode].card};
+  transition: border-color 0.14s ease;
   display: flex;
   flex-direction: column;
 
   &:hover {
-    border-color: ${({ theme }) =>
-      theme.mode === "light" ? "#a1a1a6" : "#424245"};
+    border-color: ${({ theme }) => theme.colors[theme.mode].borderStrong};
   }
 
   .name-row {
@@ -102,17 +99,19 @@ const Card = styled.li`
 
   .name {
     font-family: var(--font-serif);
-    font-size: 0.98rem;
+    font-size: 1rem;
     font-weight: 500;
     line-height: 1.25;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
 
     a {
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+      color: inherit;
       text-decoration: none;
+
       &:hover {
-        color: ${({ theme }) =>
-          theme.mode === "light" ? "#0071e3" : "#3a9bff"};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
       }
+
       &:after {
         display: none;
       }
@@ -121,30 +120,36 @@ const Card = styled.li`
 
   .count {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+    font-size: 0.68rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     flex-shrink: 0;
   }
 
   .papers {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    margin-top: 4px;
+    gap: 6px;
+    margin-top: 6px;
   }
 
   .paper {
-    font-size: 0.78rem;
-    line-height: 1.35;
-    color: ${({ theme }) => (theme.mode === "light" ? "#48484a" : "#a1a1a6")};
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 6px;
+    align-items: baseline;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
 
     a {
+      display: inline;
       color: inherit;
       text-decoration: none;
+
       &:hover {
-        color: ${({ theme }) =>
-          theme.mode === "light" ? "#0071e3" : "#3a9bff"};
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
       }
+
       &:after {
         display: none;
       }
@@ -152,74 +157,60 @@ const Card = styled.li`
 
     .year {
       font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
-      margin-right: 6px;
+      font-size: 0.68rem;
+      color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+      font-variant-numeric: tabular-nums;
     }
   }
 
   .more-toggle {
-    margin-top: 4px;
+    margin-top: 6px;
     align-self: flex-start;
     background: transparent;
     border: none;
     padding: 2px 0;
-    min-height: 28px;
+    min-height: 26px;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: ${({ theme }) => (theme.mode === "light" ? "#0071e3" : "#3a9bff")};
+    font-size: 0.68rem;
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
     cursor: pointer;
     transition: color 0.12s ease;
 
     &:hover {
-      color: ${({ theme }) => (theme.mode === "light" ? "#005bb5" : "#3a9bff")};
-    }
-
-    &:focus-visible {
-      outline: 2px solid #0071e3;
-      outline-offset: 2px;
-      border-radius: 2px;
+      color: ${({ theme }) => theme.colors[theme.mode].accentHover};
     }
   }
 `
 
 const FilterBar = styled.div`
   display: inline-flex;
-  gap: 0;
-  margin: 0 0 24px;
-  border-bottom: 1px solid
-    ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0 0 26px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 `
 
 const FilterButton = styled.button`
   background: transparent;
   border: none;
-  padding: 6px 14px;
+  padding: 6px 0 9px;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: ${({ $active, theme }) =>
     $active
-      ? theme.mode === "light"
-        ? "#1d1d1f"
-        : "#f5f5f7"
-      : theme.mode === "light"
-      ? "#6e6e73"
-      : "#a1a1a6"};
+      ? theme.colors[theme.mode].text
+      : theme.colors[theme.mode].textMuted};
   cursor: pointer;
   border-bottom: 2px solid
     ${({ $active, theme }) =>
-      $active
-        ? theme.mode === "light"
-          ? "#1d1d1f"
-          : "#f5f5f7"
-        : "transparent"};
+      $active ? theme.colors[theme.mode].accent : "transparent"};
   margin-bottom: -1px;
   transition: color 0.15s ease;
 
   &:hover {
-    color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+    color: ${({ theme }) => theme.colors[theme.mode].text};
   }
 `
 
@@ -238,9 +229,9 @@ const TIER_LABEL = {
 
 const PAPER_PREVIEW_LIMIT = 4
 
-// Everyone Jacob has co-authored with, most shared papers first.
 const buildCollaborators = publications => {
-  const map = new Map() // canonicalKey -> { id, name, papers: [] }
+  const map = new Map()
+  let myPaperCount = 0
   for (const { node } of publications) {
     const fm = node.frontmatter
     const authorList = (fm.authors || "")
@@ -248,10 +239,11 @@ const buildCollaborators = publications => {
       .map(s => s.trim())
       .filter(Boolean)
     if (!authorList.some(n => canonicalKey(n) === ME_KEY)) continue
+    myPaperCount += 1
     const paper = {
       slug: fm.slug,
       title: fm.title,
-      year: fm.date ? new Date(fm.date).getFullYear() : null,
+      year: getPubYear(fm.date),
     }
     for (const name of authorList) {
       const key = canonicalKey(name)
@@ -266,7 +258,7 @@ const buildCollaborators = publications => {
       map.get(key).papers.push(paper)
     }
   }
-  return Array.from(map.values())
+  const collaborators = Array.from(map.values())
     .map(c => ({
       ...c,
       url: collaboratorLinks[c.id] || null,
@@ -277,6 +269,7 @@ const buildCollaborators = publications => {
       }
       return a.name.localeCompare(b.name)
     })
+  return { collaborators, myPaperCount }
 }
 
 const CollaboratorsPage = ({ location, data }) => {
@@ -287,7 +280,7 @@ const CollaboratorsPage = ({ location, data }) => {
   const toggleExpanded = id =>
     setExpanded(prev => ({ ...prev, [id]: !prev[id] }))
 
-  const collaborators = useMemo(
+  const { collaborators, myPaperCount } = useMemo(
     () => buildCollaborators(publications),
     [publications]
   )
@@ -314,18 +307,12 @@ const CollaboratorsPage = ({ location, data }) => {
 
   return (
     <Layout location={location}>
-      <StyledMain>
+      <StyledPageContainer>
         <header>
           <h1>Collaborators</h1>
           <p className="subtitle">
-            Everyone I&apos;ve published with. {collaborators.length} co-authors
-            across{" "}
-            {
-              publications.filter(({ node }) =>
-                (node.frontmatter.authors || "").toLowerCase().includes(ME_KEY)
-              ).length
-            }{" "}
-            papers. Sorted by frequency. Names link to personal sites where
+            {collaborators.length} co-authors across {myPaperCount} papers,
+            sorted by shared publications. Names link to personal pages where
             available.
           </p>
         </header>
@@ -422,7 +409,7 @@ const CollaboratorsPage = ({ location, data }) => {
             </section>
           )
         })}
-      </StyledMain>
+      </StyledPageContainer>
     </Layout>
   )
 }
@@ -455,11 +442,11 @@ export const pageQuery = graphql`
 `
 
 export const Head = ({ location, data }) => {
-  const count = buildCollaborators(data.allMarkdownRemark.edges).length
+  const { collaborators } = buildCollaborators(data.allMarkdownRemark.edges)
   return (
     <Seo
       title="Collaborators"
-      description={`${count} co-authors across Jacob Dineen's publications, with shared paper counts and links to their pages.`}
+      description={`${collaborators.length} co-authors across Jacob Dineen's publications, with shared paper counts and links to their pages.`}
       pathname={location.pathname}
     />
   )

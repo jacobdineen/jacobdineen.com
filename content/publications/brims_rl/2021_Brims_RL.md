@@ -3,7 +3,7 @@ title: "Reinforcement Learning for Data Poisoning on Graph Neural Networks"
 slug: "/publications/rl-data-poisoning-2021"
 tldr: "Uses reinforcement-learning agents to craft training-time poisoning attacks against graph classification networks."
 authors: Jacob Dineen, ASM Ahsan-Ul Haque, Matthew Bielskas
-date: 2021-7-04
+date: 2021-07-04
 venue: "SBP-BRiMS 2021"
 arxiv: https://arxiv.org/abs/2102.06800
 googlescholar: https://scholar.google.com/citations?view_op=view_citation&hl=en&user=2sYaEtQAAAAJ&citation_for_view=2sYaEtQAAAAJ:eQOLeE2rZwMC

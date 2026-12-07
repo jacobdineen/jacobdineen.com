@@ -3,11 +3,9 @@ import styled from "styled-components"
 
 const StyledFooter = styled.footer`
   width: 100%;
-  max-width: 700px;
-  margin: 48px auto 24px;
+  margin: 12px 0 0;
   padding: 20px 0 0;
-  border-top: 1px solid
-    ${({ theme }) => (theme.mode === "light" ? "#e5e5ea" : "#2d2d2d")};
+  border-top: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -15,7 +13,7 @@ const StyledFooter = styled.footer`
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: ${({ theme }) => (theme.mode === "light" ? "#6e6e73" : "#a1a1a6")};
+  color: ${({ theme }) => theme.colors[theme.mode].textMuted};
 
   a {
     color: inherit;
@@ -23,7 +21,7 @@ const StyledFooter = styled.footer`
     transition: color 0.15s ease;
 
     &:hover {
-      color: ${({ theme }) => (theme.mode === "light" ? "#1d1d1f" : "#f5f5f7")};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
 
     &:after {
@@ -32,7 +30,6 @@ const StyledFooter = styled.footer`
   }
 
   @media (max-width: 480px) {
-    margin-top: 36px;
     font-size: 0.66rem;
   }
 `

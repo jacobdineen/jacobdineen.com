@@ -3,15 +3,10 @@ import styled from "styled-components"
 const StyledTabList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
   width: 100%;
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 4px 0;
-
-  @media (max-width: 480px) {
-    gap: 10px;
-  }
+  margin: 0;
+  padding: 0;
 `
 
 export default StyledTabList
