@@ -173,11 +173,38 @@
       ]
     },
     {
+      "source": "/publications/model-xai-2020.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2405.20794>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
       "source": "/publications/qa-lign-2025.pdf",
       "headers": [
         {
           "key": "Link",
           "value": "<https://arxiv.org/pdf/2506.08123>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/recap-2025.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2509.10746>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/publications/rl-data-poisoning-2021.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://arxiv.org/pdf/2102.06800>; rel=\"canonical\""
         }
       ]
     },
