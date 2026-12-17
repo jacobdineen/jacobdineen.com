@@ -4,7 +4,7 @@ slug: "/publications/arenabencher-2025"
 tldr: "Keeps benchmarks ahead of contamination by rewriting test cases that preserve each item's objective while a pool of competing models exposes their shared weaknesses."
 authors: Qin Liu, Jacob Dineen, Yuxi Huang, Sheng Zhang, Hoifung Poon, Chaowei Xiao, Ben Zhou, Muhao Chen
 date: 2025-10-09
-venue: "Under Review, ICLR 2027"
+venue: "arXiv Preprint"
 arxiv: https://arxiv.org/abs/2510.08569
 paperurl: "https://arxiv.org/pdf/2510.08569.pdf"
 pdf: "/publications/arenabencher-2025.pdf"
