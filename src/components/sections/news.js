@@ -98,6 +98,15 @@ const News = () => (
     <h2 className="section-heading">News</h2>
     <ul className="news-list">
       <li className="news-item">
+        <span className="news-date">Dec 2026</span>
+        <span className="news-text">
+          <Link to="/publications/covert-channels-2026">
+            Despite Instructions
+          </Link>{" "}
+          accepted at ICLR 2027.
+        </span>
+      </li>
+      <li className="news-item">
         <span className="news-date">Sep 2026</span>
         <span className="news-text">
           New preprint:{" "}
