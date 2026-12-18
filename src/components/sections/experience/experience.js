@@ -145,11 +145,15 @@ const TopicFilterBar = styled.div`
     font-size: 0.72rem;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
-    opacity: 0.75;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+  }
+
+  button.active .filter-count {
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
   }
 `
 
-const GroupLabel = styled.h3`
+const GroupLabel = styled.h2`
   scroll-margin-top: 84px;
   font-family: var(--font-sans);
   font-size: 0.82rem;

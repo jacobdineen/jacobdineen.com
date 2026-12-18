@@ -650,7 +650,7 @@ const Layout = ({ children, location }) => {
                 onClick={() =>
                   window.dispatchEvent(new CustomEvent("open-command-palette"))
                 }
-                aria-label="Search site"
+                aria-label="Search"
                 title={`Search (${modKey}+K)`}
               >
                 <svg
@@ -666,7 +666,7 @@ const Layout = ({ children, location }) => {
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
                 <span className="search-label">Search</span>
-                <span className="keys">
+                <span className="keys" aria-hidden="true">
                   <kbd>{modKey}</kbd>
                   <kbd>K</kbd>
                 </span>
