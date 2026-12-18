@@ -1,30 +1,24 @@
 import styled from "styled-components"
 
-// Hairline-divided editorial row for Education and Experience entries.
+// Clean academic CV row for Experience and Education entries.
 const EntryListItem = styled.article`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
   text-align: left;
-  padding: 20px 0 20px 14px;
+  padding: 18px 0;
   border-bottom: 1px solid
     ${({ theme }) => theme.colors[theme.mode].borderSubtle};
-  border-left: 2px solid transparent;
   background: transparent;
   color: ${({ theme }) => theme.colors[theme.mode].text};
-  transition: border-left-color 0.16s ease;
 
   &:first-child {
-    padding-top: 8px;
+    padding-top: 4px;
   }
 
   &:last-child {
     border-bottom: none;
-  }
-
-  &:hover {
-    border-left-color: ${({ theme }) => theme.colors[theme.mode].accent};
   }
 
   .entry-header {
@@ -39,17 +33,17 @@ const EntryListItem = styled.article`
 
   .title {
     display: block;
-    font-family: var(--font-serif);
-    font-size: 1.1rem;
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    line-height: 1.3;
+    line-height: 1.35;
     letter-spacing: -0.015em;
-    font-optical-sizing: auto;
   }
 
   .subtitle {
-    font-size: 0.86rem;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     margin-bottom: 8px;
   }
@@ -60,13 +54,14 @@ const EntryListItem = styled.article`
     flex-wrap: wrap;
     gap: 8px;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+    flex-shrink: 0;
 
     .chip {
       color: ${({ theme }) => theme.colors[theme.mode].textMuted};
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.76rem;
     }
 
     .chip + .chip::before {
@@ -94,7 +89,7 @@ const EntryListItem = styled.article`
     li {
       position: relative;
       padding: 3px 0 3px 16px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       line-height: 1.6;
 
       &:before {
@@ -107,7 +102,7 @@ const EntryListItem = styled.article`
     }
 
     p {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       line-height: 1.6;
       margin: 6px 0;
     }
@@ -126,7 +121,7 @@ const EntryListItem = styled.article`
 
     strong {
       color: ${({ theme }) => theme.colors[theme.mode].text};
-      font-weight: 500;
+      font-weight: 600;
     }
   }
 
@@ -143,12 +138,13 @@ const EntryListItem = styled.article`
     background: none;
     border: none;
     color: ${({ theme }) => theme.colors[theme.mode].textMuted};
-    font-size: 0.72rem;
-    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    font-family: var(--font-sans);
     cursor: pointer;
     padding: 2px 0;
     margin-top: 8px;
-    transition: color 0.15s ease;
+    transition: color 0.14s ease;
 
     svg {
       width: 11px;
@@ -167,17 +163,17 @@ const EntryListItem = styled.article`
   }
 
   .coursework-list {
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    line-height: 1.65;
+    line-height: 1.6;
     margin-top: 6px;
   }
 
   @media (max-width: 768px) {
-    padding: 16px 0 16px 10px;
+    padding: 15px 0;
 
     .title {
-      font-size: 1rem;
+      font-size: 0.96rem;
     }
   }
 `

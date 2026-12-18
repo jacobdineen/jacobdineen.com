@@ -6,6 +6,7 @@ const StyledJobsSection = styled.section`
   width: 100%;
   padding: 0;
   margin: 0;
+  scroll-margin-top: 84px;
 
   .inner {
     display: flex;

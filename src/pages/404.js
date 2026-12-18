@@ -18,26 +18,25 @@ const Header = styled.header`
 
   .code {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 0.82rem;
+    font-weight: 500;
     color: ${({ theme }) => theme.colors[theme.mode].accent};
     margin-bottom: 8px;
   }
 
   h1 {
-    font-family: var(--font-serif);
-    font-size: clamp(2rem, 5vw, 2.75rem);
-    font-weight: 500;
-    letter-spacing: -0.025em;
+    font-family: var(--font-sans);
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
     margin: 0 0 12px;
-    line-height: 1.15;
-    font-optical-sizing: auto;
+    line-height: 1.2;
   }
 
   .attempted {
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     line-height: 1.55;
 
     code {
@@ -45,6 +44,7 @@ const Header = styled.header`
       font-size: 0.82rem;
       padding: 2px 6px;
       border-radius: 4px;
+      border: 1px solid ${({ theme }) => theme.colors[theme.mode].borderSubtle};
       background: ${({ theme }) =>
         theme.colors[theme.mode].backgroundSecondary};
       color: ${({ theme }) => theme.colors[theme.mode].text};
@@ -58,15 +58,16 @@ const Search = styled.input`
   color: ${({ theme }) => theme.colors[theme.mode].text};
   border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
   border-radius: 5px;
-  padding: 11px 14px;
-  font-size: 0.94rem;
+  padding: 10px 14px;
+  font-size: 0.92rem;
   font-family: var(--font-sans);
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
   margin-bottom: 24px;
 
   &:focus {
     border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+    box-shadow: 0 0 0 2px ${({ theme }) => theme.colors[theme.mode].accentSoft};
   }
 
   &::placeholder {
@@ -75,13 +76,12 @@ const Search = styled.input`
 `
 
 const SectionLabel = styled.h2`
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: ${({ theme }) => theme.colors[theme.mode].text};
   margin: 24px 0 10px;
-  font-weight: 500;
 `
 
 const ResultList = styled.ul`
@@ -103,12 +103,15 @@ const ResultList = styled.ul`
     a {
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
       gap: 12px;
       padding: 10px 0;
       color: ${({ theme }) => theme.colors[theme.mode].text};
       text-decoration: none;
-      font-family: var(--font-serif);
-      font-size: 0.96rem;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 500;
+      line-height: 1.45;
 
       &:hover {
         color: ${({ theme }) => theme.colors[theme.mode].accent};
@@ -120,8 +123,9 @@ const ResultList = styled.ul`
     }
 
     .meta {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
       color: ${({ theme }) => theme.colors[theme.mode].textMuted};
       flex-shrink: 0;
     }
@@ -129,6 +133,7 @@ const ResultList = styled.ul`
     @media (max-width: 768px) {
       a {
         flex-direction: column;
+        align-items: flex-start;
         gap: 2px;
       }
 
@@ -148,19 +153,22 @@ const QuickLinks = styled.nav`
   a {
     display: inline-flex;
     align-items: center;
-    padding: 6px 13px;
-    border-radius: 4px;
+    padding: 7px 14px;
+    border-radius: 5px;
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     background: ${({ theme }) => theme.colors[theme.mode].surface};
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
     text-decoration: none;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease,
+      background-color 0.15s ease;
 
     &:hover {
       color: ${({ theme }) => theme.colors[theme.mode].accent};
       border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+      background: ${({ theme }) => theme.colors[theme.mode].accentSoft};
     }
 
     &:after {

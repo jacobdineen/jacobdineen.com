@@ -1,8 +1,8 @@
 import { css } from "styled-components"
 
-/* Editorial primary button — crisp ink or terracotta fill */
+/* Academic primary button */
 const button = css`
-  color: #faf8f4;
+  color: #ffffff;
   background-color: var(--accent);
   border: 1px solid var(--accent);
   border-radius: var(--border-radius-sm);
@@ -88,7 +88,7 @@ const mixins = {
     &:hover,
     &:focus-visible {
       background-color: var(--accent);
-      color: #faf8f4;
+      color: #ffffff;
     }
     &:active {
       transform: translateY(1px);
@@ -99,7 +99,7 @@ const mixins = {
   `,
 
   bigButton: css`
-    color: #faf8f4;
+    color: #ffffff;
     background-color: var(--accent);
     border: 1px solid var(--accent);
     border-radius: var(--border-radius-sm);
@@ -125,12 +125,13 @@ const mixins = {
   `,
 
   boxShadow: css`
-    box-shadow: 0 2px 10px rgba(26, 25, 23, 0.05);
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06),
+      0 1px 2px rgba(17, 24, 39, 0.04);
     transition: var(--transition);
 
     &:hover,
     &:focus-visible {
-      box-shadow: 0 8px 24px rgba(26, 25, 23, 0.09);
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.09);
       transform: translateY(-1px);
     }
   `,

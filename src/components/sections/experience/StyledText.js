@@ -10,15 +10,16 @@ const StyledText = styled.div`
   width: 100%;
 
   p {
+    font-family: var(--font-sans);
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     line-height: 1.65;
   }
 
   a {
     color: ${({ theme }) => theme.colors[theme.mode].accent};
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color 0.14s ease;
 
     &:hover,
     &:focus {

@@ -42,7 +42,7 @@ const Backdrop = styled.div`
   position: fixed;
   inset: 0;
   background: ${({ theme }) =>
-    theme.mode === "light" ? "rgba(26, 25, 23, 0.35)" : "rgba(10, 9, 8, 0.65)"};
+    theme.mode === "light" ? "rgba(17, 24, 39, 0.35)" : "rgba(0, 0, 0, 0.65)"};
   backdrop-filter: blur(2px);
   z-index: 1000;
   display: flex;
@@ -61,7 +61,10 @@ const Panel = styled.div`
   background: ${({ theme }) => theme.colors[theme.mode].surface};
   border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
   border-radius: 8px;
-  box-shadow: 0 24px 60px rgba(20, 19, 17, 0.22);
+  box-shadow: ${({ theme }) =>
+    theme.mode === "light"
+      ? "0 20px 50px rgba(17, 24, 39, 0.16)"
+      : "0 20px 50px rgba(0, 0, 0, 0.5)"};
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -111,10 +114,11 @@ const ResultItem = styled.li`
   }
 
   .title {
-    font-family: var(--font-serif);
-    font-size: 0.95rem;
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 500;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    line-height: 1.3;
+    line-height: 1.35;
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;

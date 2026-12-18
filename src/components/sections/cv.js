@@ -7,6 +7,7 @@ const StyledCVSection = styled.section`
   max-width: none;
   margin: 0;
   padding: 0;
+  scroll-margin-top: 84px;
 
   .cv-toolbar {
     display: flex;
@@ -14,14 +15,15 @@ const StyledCVSection = styled.section`
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin: -8px 0 14px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    margin: -4px 0 12px;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
     color: ${({ theme }) => theme.colors[theme.mode].textMuted};
   }
 
   .cv-toolbar-actions {
     display: flex;
+    align-items: center;
     gap: 14px;
   }
 
@@ -33,9 +35,9 @@ const StyledCVSection = styled.section`
     border: none;
     border-bottom: 1px solid transparent;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.02em;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
     text-decoration: none;
     background: transparent;
     cursor: pointer;
@@ -95,7 +97,11 @@ const StyledCVSection = styled.section`
       width: 100%;
       height: auto;
       background: #ffffff;
-      box-shadow: 0 1px 4px rgba(26, 25, 23, 0.12);
+      border-radius: 2px;
+      box-shadow: ${({ theme }) =>
+        theme.mode === "light"
+          ? "0 1px 3px rgba(17, 24, 39, 0.1)"
+          : "0 1px 4px rgba(0, 0, 0, 0.45)"};
     }
   }
 

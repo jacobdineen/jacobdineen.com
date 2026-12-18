@@ -12,7 +12,7 @@ const ME_KEY = "jacob dineen"
 
 const StyledPageContainer = styled.div`
   width: 100%;
-  max-width: 960px;
+  max-width: 820px;
   margin: 0 auto;
   padding: 0 0 48px;
 
@@ -24,22 +24,23 @@ const StyledPageContainer = styled.div`
 
   header {
     margin-bottom: 24px;
-    padding-bottom: 20px;
+    padding-bottom: 18px;
     border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
     h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(1.85rem, 4vw, 2.4rem);
-      font-weight: 500;
-      letter-spacing: -0.025em;
+      font-family: var(--font-sans);
+      font-size: clamp(1.75rem, 3.5vw, 2.15rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: ${({ theme }) => theme.colors[theme.mode].text};
       margin: 0 0 8px;
-      font-optical-sizing: auto;
     }
 
     .subtitle {
       color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-      font-size: 0.92rem;
-      max-width: 60ch;
+      font-size: 0.94rem;
+      max-width: 64ch;
       line-height: 1.55;
       margin: 0;
     }
@@ -47,23 +48,24 @@ const StyledPageContainer = styled.div`
 `
 
 const TierLabel = styled.h2`
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: ${({ theme }) => theme.colors[theme.mode].text};
   margin: 32px 0 14px;
-  font-weight: 500;
 
   &:first-of-type {
     margin-top: 0;
   }
 
   .count {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
     color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     margin-left: 6px;
-    text-transform: none;
-    letter-spacing: 0;
   }
 `
 
@@ -98,10 +100,11 @@ const Card = styled.li`
   }
 
   .name {
-    font-family: var(--font-serif);
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.25;
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
     color: ${({ theme }) => theme.colors[theme.mode].text};
 
     a {
@@ -120,7 +123,8 @@ const Card = styled.li`
 
   .count {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
     color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     flex-shrink: 0;
   }
@@ -134,11 +138,11 @@ const Card = styled.li`
 
   .paper {
     display: grid;
-    grid-template-columns: 36px 1fr;
+    grid-template-columns: 38px 1fr;
     gap: 6px;
     align-items: baseline;
-    font-size: 0.8rem;
-    line-height: 1.4;
+    font-size: 0.82rem;
+    line-height: 1.45;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
 
     a {
@@ -157,7 +161,7 @@ const Card = styled.li`
 
     .year {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       color: ${({ theme }) => theme.colors[theme.mode].textMuted};
       font-variant-numeric: tabular-nums;
     }
@@ -170,8 +174,9 @@ const Card = styled.li`
     border: none;
     padding: 2px 0;
     min-height: 26px;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
     color: ${({ theme }) => theme.colors[theme.mode].accent};
     cursor: pointer;
     transition: color 0.12s ease;
@@ -185,7 +190,7 @@ const Card = styled.li`
 const FilterBar = styled.div`
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 20px;
   margin: 0 0 26px;
   border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 `
@@ -194,23 +199,25 @@ const FilterButton = styled.button`
   background: transparent;
   border: none;
   padding: 6px 0 9px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: ${({ $active }) => ($active ? 600 : 500)};
   color: ${({ $active, theme }) =>
     $active
-      ? theme.colors[theme.mode].text
-      : theme.colors[theme.mode].textMuted};
+      ? theme.colors[theme.mode].accent
+      : theme.colors[theme.mode].textSecondary};
   cursor: pointer;
   border-bottom: 2px solid
     ${({ $active, theme }) =>
       $active ? theme.colors[theme.mode].accent : "transparent"};
   margin-bottom: -1px;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    color: ${({ theme }) => theme.colors[theme.mode].text};
+    color: ${({ $active, theme }) =>
+      $active
+        ? theme.colors[theme.mode].accent
+        : theme.colors[theme.mode].text};
   }
 `
 

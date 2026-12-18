@@ -7,6 +7,7 @@ const StyledNewsSection = styled.section`
   max-width: none;
   margin: 0;
   padding: 0;
+  scroll-margin-top: 84px;
 
   ul.news-list {
     list-style: none;
@@ -19,10 +20,10 @@ const StyledNewsSection = styled.section`
 
   li.news-item {
     display: grid;
-    grid-template-columns: 84px 1fr;
+    grid-template-columns: 88px 1fr;
     align-items: baseline;
     gap: 14px;
-    padding: 11px 0;
+    padding: 10px 0;
     border-bottom: 1px solid
       ${({ theme }) => theme.colors[theme.mode].borderSubtle};
 
@@ -38,29 +39,31 @@ const StyledNewsSection = styled.section`
   .news-date {
     font-family: var(--font-mono);
     color: ${({ theme }) => theme.colors[theme.mode].textMuted};
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 400;
     white-space: nowrap;
   }
 
   .news-text {
+    font-family: var(--font-sans);
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     line-height: 1.55;
 
     a {
-      color: ${({ theme }) => theme.colors[theme.mode].text};
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
       font-weight: 500;
       text-decoration: underline;
       text-decoration-color: ${({ theme }) =>
         theme.colors[theme.mode].accentBorder};
       text-decoration-thickness: 1px;
       text-underline-offset: 2px;
+      transition: color 0.14s ease, text-decoration-color 0.14s ease;
 
       &:hover {
-        color: ${({ theme }) => theme.colors[theme.mode].accent};
+        color: ${({ theme }) => theme.colors[theme.mode].accentHover};
         text-decoration-color: ${({ theme }) =>
-          theme.colors[theme.mode].accent};
+          theme.colors[theme.mode].accentHover};
       }
 
       &:after {
@@ -71,24 +74,24 @@ const StyledNewsSection = styled.section`
 
   @media (max-width: 600px) {
     li.news-item {
-      grid-template-columns: 72px 1fr;
+      grid-template-columns: 78px 1fr;
       gap: 10px;
       padding: 9px 0;
     }
 
     .news-date {
-      font-size: 0.68rem;
+      font-size: 0.74rem;
     }
 
     .news-text {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
     }
   }
 
   @media (max-width: 400px) {
     li.news-item {
       grid-template-columns: 1fr;
-      gap: 3px;
+      gap: 2px;
     }
   }
 `

@@ -25,12 +25,11 @@ const StyledPublicationContainer = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-bottom: 28px;
-    color: ${({ theme }) => theme.colors[theme.mode].accent};
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 400;
-    letter-spacing: 0.03em;
+    margin-bottom: 24px;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 500;
     line-height: 1;
 
     .arrow {
@@ -44,6 +43,7 @@ const StyledPublicationContainer = styled.div`
       line-height: 1;
 
       &:hover {
+        color: ${({ theme }) => theme.colors[theme.mode].accent};
         text-decoration: underline;
         text-underline-offset: 3px;
       }
@@ -54,7 +54,7 @@ const StyledPublicationContainer = styled.div`
     }
 
     @media (max-width: 767px) {
-      display: none !important;
+      margin-bottom: 18px;
     }
   }
 `
@@ -63,14 +63,13 @@ const StyledPublicationHeader = styled.header`
   margin-bottom: 28px;
 
   h1 {
-    font-family: var(--font-serif);
-    font-size: clamp(1.65rem, 4vw, 2.45rem);
-    margin: 0 0 16px;
+    font-family: var(--font-sans);
+    font-size: clamp(1.55rem, 3.6vw, 2.15rem);
+    margin: 0 0 14px;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    line-height: 1.18;
-    font-optical-sizing: auto;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.24;
   }
 
   .authors {
@@ -115,12 +114,12 @@ const StyledPublicationHeader = styled.header`
 
     .venue {
       color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 400;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
       padding: 3px 9px;
       border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-      border-radius: 3px;
+      border-radius: 4px;
       background: transparent;
 
       ${venueTierStyles}
@@ -128,18 +127,18 @@ const StyledPublicationHeader = styled.header`
 
     .date {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
       color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     }
   }
 
   .tldr {
-    margin: 0 0 18px;
-    max-width: 62ch;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: clamp(1rem, 2vw, 1.15rem);
-    line-height: 1.55;
+    margin: 0 0 16px;
+    max-width: 68ch;
+    font-family: var(--font-sans);
+    font-size: clamp(0.98rem, 1.8vw, 1.06rem);
+    line-height: 1.6;
     font-weight: 400;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     text-wrap: pretty;
@@ -187,14 +186,14 @@ const StyledLinks = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 8px 14px;
+    padding: 7px 13px;
     background-color: ${({ theme }) => theme.colors[theme.mode].surface};
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-    border-radius: 4px;
+    border-radius: 5px;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 400;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
     text-decoration: none;
     transition: var(--transition);
     cursor: pointer;
@@ -202,6 +201,7 @@ const StyledLinks = styled.div`
     &:hover {
       border-color: ${({ theme }) => theme.colors[theme.mode].accent};
       color: ${({ theme }) => theme.colors[theme.mode].accent};
+      background-color: ${({ theme }) => theme.colors[theme.mode].accentSoft};
     }
 
     &:after {
@@ -223,7 +223,7 @@ const StyledLinks = styled.div`
   > button.bib-btn.copied {
     background-color: ${({ theme }) => theme.colors[theme.mode].accent};
     border-color: ${({ theme }) => theme.colors[theme.mode].accent};
-    color: #faf8f4;
+    color: ${({ theme }) => (theme.mode === "light" ? "#ffffff" : "#0f1115")};
   }
 
   .share-wrapper {
@@ -243,7 +243,10 @@ const StyledLinks = styled.div`
     gap: 2px;
     min-width: 184px;
     z-index: 10;
-    box-shadow: 0 12px 28px rgba(26, 25, 23, 0.16);
+    box-shadow: ${({ theme }) =>
+      theme.mode === "light"
+        ? "0 8px 24px rgba(15, 23, 42, 0.1)"
+        : "0 10px 28px rgba(0, 0, 0, 0.45)"};
 
     a,
     button {
@@ -289,31 +292,35 @@ const StyledLinks = styled.div`
     > a,
     > button.bib-btn,
     > .share-wrapper > button.share-btn {
-      padding: 7px 11px;
+      padding: 6px 10px;
       gap: 5px;
-      font-size: 0.7rem;
+      font-size: 0.78rem;
     }
   }
 `
 
 const StyledAbstract = styled.div`
   margin: 40px 0;
-  max-width: 66ch;
 
   h2 {
-    font-size: 1.35rem;
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
     margin: 0 0 14px;
     padding-bottom: 10px;
     border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   p {
-    font-size: 1rem;
+    font-size: 0.96rem;
     line-height: 1.75;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    background: ${({ theme }) => theme.colors[theme.mode].backgroundSecondary};
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].borderSubtle};
+    border-radius: 6px;
+    padding: 18px 22px;
     text-align: left;
     margin: 0;
   }
@@ -322,7 +329,57 @@ const StyledAbstract = styled.div`
     margin: 28px 0;
 
     p {
-      font-size: 0.94rem;
+      font-size: 0.93rem;
+      padding: 14px 16px;
+    }
+  }
+`
+
+const StyledBody = styled.div`
+  margin: 32px 0;
+  color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+  font-size: 0.96rem;
+  line-height: 1.75;
+
+  h2,
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    margin: 28px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+  }
+
+  h3 {
+    font-size: 1.04rem;
+    margin: 20px 0 8px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    background: ${({ theme }) => theme.colors[theme.mode].backgroundSecondary};
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: ${({ theme }) => theme.colors[theme.mode].backgroundSecondary};
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 6px;
+    padding: 16px 18px;
+    overflow-x: auto;
+
+    code {
+      background: transparent;
+      padding: 0;
+      font-size: 12px;
     }
   }
 `
@@ -333,10 +390,12 @@ const StyledRelated = styled.nav`
   border-top: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
   h2 {
-    font-size: 1.3rem;
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
     margin: 0 0 16px;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   ul {
@@ -349,6 +408,7 @@ const StyledRelated = styled.nav`
   }
 
   li {
+    min-width: 0;
     padding: 12px 0;
     border-bottom: 1px solid
       ${({ theme }) => theme.colors[theme.mode].borderSubtle};
@@ -363,10 +423,12 @@ const StyledRelated = styled.nav`
   }
 
   li a {
-    font-family: var(--font-serif);
-    font-size: 1.02rem;
+    font-family: var(--font-sans);
+    font-size: 0.98rem;
+    line-height: 1.4;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     text-decoration: none;
 
     &:hover {
@@ -380,24 +442,30 @@ const StyledRelated = styled.nav`
 
   li p {
     margin: 4px 0 0;
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   .venue {
     display: block;
-    margin-top: 3px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    margin-top: 4px;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.4;
     color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+    overflow-wrap: anywhere;
+    word-break: normal;
   }
 
   .index-links {
     display: flex;
+    flex-wrap: wrap;
     gap: 20px;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 500;
 
     a {
       color: ${({ theme }) => theme.colors[theme.mode].accent};
@@ -419,45 +487,48 @@ const StyledBibtex = styled.div`
   margin: 40px 0;
 
   h2 {
-    font-size: 1.35rem;
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
     margin: 0 0 14px;
     padding-bottom: 10px;
     border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   pre {
-    background: ${({ theme }) =>
-      theme.mode === "light" ? "#1e1c19" : "#1a1816"};
+    background: ${({ theme }) => theme.colors[theme.mode].backgroundSecondary};
     border-radius: 6px;
-    padding: 20px 22px;
+    padding: 18px 20px;
     overflow-x: auto;
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
     code {
       font-family: var(--font-mono);
-      font-size: var(--fz-xs);
-      color: #e9e3d8;
+      font-size: 12px;
+      color: ${({ theme }) => theme.colors[theme.mode].text};
       line-height: 1.65;
     }
   }
 
   button {
     margin-top: 12px;
-    padding: 8px 16px;
-    background-color: transparent;
+    padding: 7px 14px;
+    background-color: ${({ theme }) => theme.colors[theme.mode].surface};
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-    border-radius: 4px;
+    border-radius: 5px;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
     cursor: pointer;
     transition: var(--transition);
 
     &:hover {
       border-color: ${({ theme }) => theme.colors[theme.mode].accent};
       color: ${({ theme }) => theme.colors[theme.mode].accent};
+      background-color: ${({ theme }) => theme.colors[theme.mode].accentSoft};
     }
   }
 
@@ -465,7 +536,7 @@ const StyledBibtex = styled.div`
     margin: 28px 0;
 
     pre {
-      padding: 16px;
+      padding: 14px 16px;
 
       code {
         font-size: 12px;
@@ -478,12 +549,14 @@ const StyledSlides = styled.div`
   margin: 40px 0;
 
   h2 {
-    font-size: 1.35rem;
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
     margin: 0 0 14px;
     padding-bottom: 10px;
     border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   .embed {
@@ -523,17 +596,18 @@ const StyledSlides = styled.div`
     align-items: center;
     gap: 10px;
     margin-top: 12px;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
 
     button {
       min-width: 40px;
       min-height: 34px;
-      border-radius: 4px;
+      border-radius: 5px;
       border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
       background: ${({ theme }) => theme.colors[theme.mode].surface};
       color: ${({ theme }) => theme.colors[theme.mode].text};
+      font-family: var(--font-sans);
       font-size: 0.95rem;
       cursor: pointer;
 
@@ -549,12 +623,16 @@ const StyledSlides = styled.div`
     }
 
     .count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
       min-width: 4.5em;
       text-align: center;
     }
 
     .pdf {
       margin-left: auto;
+      font-weight: 500;
       color: ${({ theme }) => theme.colors[theme.mode].accent};
     }
   }
@@ -1134,7 +1212,7 @@ const PublicationTemplate = ({ data, location }) => {
           </StyledAbstract>
         )}
 
-        {html && <div dangerouslySetInnerHTML={{ __html: html }} />}
+        {html && <StyledBody dangerouslySetInnerHTML={{ __html: html }} />}
 
         {bibtex && (
           <StyledBibtex>
