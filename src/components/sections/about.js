@@ -9,11 +9,7 @@ import {
   IconAlphaxiv,
   IconTwitter,
 } from "@components/icons"
-import {
-  IconLinkedinMono,
-  IconMail,
-  IconGScholarMono,
-} from "@components/icons/mono"
+import { IconLinkedinMono, IconGScholarMono } from "@components/icons/mono"
 
 const StyledAboutSection = styled.section`
   width: 100%;
@@ -66,9 +62,29 @@ const StyledText = styled.div`
     letter-spacing: -0.02em;
   }
 
+  .affiliation {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    margin: 0 0 6px 0;
+    line-height: 1.45;
+
+    a {
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+      text-decoration: none;
+
+      &:hover {
+        color: ${({ theme }) => theme.colors[theme.mode].accentHover};
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+  }
+
   .bio {
     font-family: var(--font-sans);
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 400;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     margin: 0 0 12px 0;
@@ -91,18 +107,19 @@ const ProfileLinks = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
+  gap: 6px 12px;
 
   a {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     font-family: var(--font-sans);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 400;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     text-decoration: none;
     line-height: 1.4;
+    white-space: nowrap;
     transition: color 0.15s ease;
 
     &:hover {
@@ -141,8 +158,12 @@ const About = ({ isHome = true }) => {
         </StyledPic>
         <StyledText>
           <NameTag className="name">Jacob Dineen</NameTag>
+          <p className="affiliation">
+            CS PhD Student, Arizona State University (ARC Lab) &middot;{" "}
+            <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>
+          </p>
           <p className="bio">
-            CS PhD Student at Arizona State University (ARC Lab), advised by{" "}
+            Advised by{" "}
             <a
               href="http://xuanyu.me/"
               target="_blank"
@@ -150,14 +171,10 @@ const About = ({ isHome = true }) => {
             >
               Ben Zhou
             </a>
-            . I work on LLM post-training, reinforcement learning for reasoning,
-            evaluation, and AI safety.
+            . Research on LLM post-training, reinforcement learning for
+            reasoning, evaluation, and AI safety.
           </p>
           <ProfileLinks aria-label="Academic and social profiles">
-            <a href="mailto:jdineen@asu.edu" aria-label="Email jdineen@asu.edu">
-              <IconMail />
-              <span>jdineen@asu.edu</span>
-            </a>
             <a
               href="https://scholar.google.com/citations?user=2sYaEtQAAAAJ&hl=en"
               target="_blank"

@@ -38,7 +38,10 @@ const Footer = () => {
   const year = new Date().getFullYear()
   return (
     <StyledFooter>
-      <span>© {year} Jacob Dineen · Phoenix, AZ</span>
+      <span>
+        © {year} Jacob Dineen · Phoenix, AZ ·{" "}
+        <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>
+      </span>
       <span>
         Built with{" "}
         <a

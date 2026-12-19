@@ -8,7 +8,7 @@ import GlobalStyle from "@styles/GlobalStyle"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 
-const HOME_SECTIONS = ["experience", "news", "cv", "contact"]
+const HOME_SECTIONS = ["experience", "news", "cv"]
 
 const EXPERIENCE_TABS = {
   education: { scrollTo: "experience", tab: "education" },
@@ -630,17 +630,6 @@ const Layout = ({ children, location }) => {
                   >
                     Collaborators
                   </Link>
-                </li>
-                <li>
-                  <a
-                    href="/#contact"
-                    className={
-                      activeSection === "contact" ? "active" : undefined
-                    }
-                    onClick={e => handleSectionClick(e, "contact")}
-                  >
-                    Contact
-                  </a>
                 </li>
               </ul>
             </nav>

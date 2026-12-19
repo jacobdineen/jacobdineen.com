@@ -29,10 +29,6 @@ module.exports = {
       name: "News",
       url: "/#news",
     },
-    {
-      name: "Contact",
-      url: "/#contact",
-    },
   ],
 
   srConfig: (delay = 0, viewFactor = 0.25) => ({

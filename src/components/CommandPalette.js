@@ -30,12 +30,6 @@ const SECTION_ITEMS = [
   },
   { id: "section-news", type: "section", title: "News", path: "/#news" },
   { id: "section-cv", type: "section", title: "CV", path: "/#cv" },
-  {
-    id: "section-contact",
-    type: "section",
-    title: "Contact",
-    path: "/#contact",
-  },
 ]
 
 const Backdrop = styled.div`
