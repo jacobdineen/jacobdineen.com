@@ -20,7 +20,11 @@ const PRELOAD = ["/fonts/inter-latin.woff2"]
 /**
  * @type {import('gatsby').GatsbySSR['onRenderBody']}
  */
-exports.onRenderBody = ({ setHtmlAttributes, setHeadComponents }) => {
+exports.onRenderBody = ({
+  setHtmlAttributes,
+  setHeadComponents,
+  setPreBodyComponents,
+}) => {
   setHtmlAttributes({ lang: `en` })
 
   setHeadComponents([
@@ -35,5 +39,14 @@ exports.onRenderBody = ({ setHtmlAttributes, setHeadComponents }) => {
       />
     )),
     <style key="font-faces" dangerouslySetInnerHTML={{ __html: FACES }} />,
+  ])
+
+  setPreBodyComponents([
+    <script
+      key="theme-init"
+      dangerouslySetInnerHTML={{
+        __html: `try{var d=localStorage.getItem('theme')==='dark';var r=document.documentElement;r.style.colorScheme=d?'dark':'light';r.style.backgroundColor=d?'#0f1115':'#ffffff';if(document.body){document.body.classList.add(d?'dark-mode':'light-mode');}}catch(e){}`,
+      }}
+    />,
   ])
 }

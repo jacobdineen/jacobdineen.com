@@ -1,14 +1,23 @@
-import React, { useState, useEffect, useRef, useCallback } from "react"
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+} from "react"
 import { navigate, Link } from "gatsby"
 import PropTypes from "prop-types"
 import styled, { ThemeProvider } from "styled-components"
-import { CommandPalette } from "@components"
+import { CommandPalette, Footer } from "@components"
 import theme from "@styles/theme"
 import GlobalStyle from "@styles/GlobalStyle"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 
-const HOME_SECTIONS = ["experience", "news", "cv"]
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect
+
+const HOME_SECTIONS = ["experience", "news", "service", "cv"]
 
 const EXPERIENCE_TABS = {
   publications: { scrollTo: "experience", tab: "publications" },
@@ -375,11 +384,39 @@ const Layout = ({ children, location }) => {
   )
   const skipThemeSave = useRef(!hasHydrated)
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (hasHydrated) return
     hasHydrated = true
     const saved = readSavedTheme()
     if (saved !== "light") setThemeMode(saved)
+  }, [])
+
+  // Temporarily force light theme while printing
+  const printRestoreRef = useRef(null)
+  useEffect(() => {
+    const onBeforePrint = () => {
+      setThemeMode(curr => {
+        if (curr === "dark") {
+          printRestoreRef.current = "dark"
+          skipThemeSave.current = true
+          return "light"
+        }
+        return curr
+      })
+    }
+    const onAfterPrint = () => {
+      if (printRestoreRef.current === "dark") {
+        printRestoreRef.current = null
+        skipThemeSave.current = true
+        setThemeMode("dark")
+      }
+    }
+    window.addEventListener("beforeprint", onBeforePrint)
+    window.addEventListener("afterprint", onAfterPrint)
+    return () => {
+      window.removeEventListener("beforeprint", onBeforePrint)
+      window.removeEventListener("afterprint", onAfterPrint)
+    }
   }, [])
 
   // Back to Top (mobile only)
@@ -421,6 +458,14 @@ const Layout = ({ children, location }) => {
 
       if (sectionElements.length === 0) return
 
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 24
+      ) {
+        setActiveSection("cv")
+        return
+      }
+
       const scrollPosition = window.scrollY + window.innerHeight / 3
 
       for (const { id, element } of sectionElements) {
@@ -428,11 +473,18 @@ const Layout = ({ children, location }) => {
         const top = rect.top + window.scrollY
         const bottom = top + rect.height
         if (scrollPosition >= top && scrollPosition < bottom) {
-          setActiveSection(prev => {
-            const alias = EXPERIENCE_TABS[prev]
-            if (alias && alias.scrollTo === id) return prev
-            return id
-          })
+          if (id === "experience") {
+            const tab = element.getAttribute("data-tab")
+            setActiveSection(
+              tab === "publications" ? "publications" : "experience"
+            )
+            return
+          }
+          if (id === "service") {
+            setActiveSection("")
+            return
+          }
+          setActiveSection(id)
           return
         }
       }
@@ -472,10 +524,15 @@ const Layout = ({ children, location }) => {
           // Storage unavailable in private browsing
         }
       }
+      const root = document.documentElement
       if (themeMode === "dark") {
+        root.style.colorScheme = "dark"
+        root.style.backgroundColor = theme.colors.dark.background
         document.body.classList.add("dark-mode")
         document.body.classList.remove("light-mode")
       } else {
+        root.style.colorScheme = "light"
+        root.style.backgroundColor = theme.colors.light.background
         document.body.classList.add("light-mode")
         document.body.classList.remove("dark-mode")
       }
@@ -731,6 +788,7 @@ const Layout = ({ children, location }) => {
           </div>
         </StyledHeader>
         <StyledMainContent id="content">{children}</StyledMainContent>
+        <Footer />
         <BackToTopButton
           type="button"
           $visible={showBackToTop}

@@ -7,7 +7,7 @@ const StyledCVSection = styled.section`
   max-width: none;
   margin: 0;
   padding: 0;
-  scroll-margin-top: 84px;
+  scroll-margin-top: 72px;
 
   .cv-bar {
     display: flex;

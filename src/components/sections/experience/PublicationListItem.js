@@ -100,6 +100,13 @@ const PublicationListItem = styled.article`
       ${venueTierStyles}
     }
 
+    .award {
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+
     .date {
       color: ${({ theme }) => theme.colors[theme.mode].textMuted};
       font-family: var(--font-mono);

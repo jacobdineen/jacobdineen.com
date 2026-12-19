@@ -3,17 +3,31 @@ import styled from "styled-components"
 
 const StyledFooter = styled.footer`
   width: 100%;
-  margin: 12px 0 0;
-  padding: 20px 0 0;
-  border-top: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+
+  @media (max-width: 767px) {
+    padding: 0 16px 32px;
+  }
+
+  .footer-inner {
+    width: 100%;
+    padding: 20px 0 0;
+    border-top: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+
+    @media (max-width: 480px) {
+      font-size: 0.74rem;
+    }
+  }
 
   a {
     color: inherit;
@@ -28,38 +42,36 @@ const StyledFooter = styled.footer`
       display: none;
     }
   }
-
-  @media (max-width: 480px) {
-    font-size: 0.74rem;
-  }
 `
 
 const Footer = () => {
   const year = new Date().getFullYear()
   return (
     <StyledFooter>
-      <span>
-        © {year} Jacob Dineen · Phoenix, AZ ·{" "}
-        <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>
-      </span>
-      <span>
-        Built with{" "}
-        <a
-          href="https://www.gatsbyjs.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Gatsby
-        </a>{" "}
-        ·{" "}
-        <a
-          href="https://github.com/jacobdineen/jacobdineen.com"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          source
-        </a>
-      </span>
+      <div className="footer-inner">
+        <span>
+          © {year} Jacob Dineen · Phoenix, AZ ·{" "}
+          <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>
+        </span>
+        <span>
+          Built with{" "}
+          <a
+            href="https://www.gatsbyjs.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Gatsby
+          </a>{" "}
+          ·{" "}
+          <a
+            href="https://github.com/jacobdineen/jacobdineen.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            source
+          </a>
+        </span>
+      </div>
     </StyledFooter>
   )
 }

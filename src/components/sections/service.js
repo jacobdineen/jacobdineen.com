@@ -6,7 +6,7 @@ const StyledServiceSection = styled.section`
   max-width: none;
   margin: 0;
   padding: 0;
-  scroll-margin-top: 84px;
+  scroll-margin-top: 72px;
 
   ul.service-list {
     list-style: none;
@@ -35,10 +35,10 @@ const StyledServiceSection = styled.section`
   }
 
   .service-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     color: ${({ theme }) => theme.colors[theme.mode].textMuted};
-    font-size: 0.78rem;
-    font-weight: 400;
+    font-size: 0.82rem;
+    font-weight: 500;
     white-space: nowrap;
   }
 

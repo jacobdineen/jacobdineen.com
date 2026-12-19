@@ -235,6 +235,7 @@ const CommandPalette = () => {
 
   const inputRef = useRef(null)
   const listRef = useRef(null)
+  const prevFocusRef = useRef(null)
 
   const filtered = useMemo(() => {
     const q = query.trim()
@@ -254,6 +255,11 @@ const CommandPalette = () => {
   const close = useCallback(() => {
     setOpen(false)
     setQuery("")
+    const prev = prevFocusRef.current
+    prevFocusRef.current = null
+    if (prev && typeof prev.focus === "function") {
+      requestAnimationFrame(() => prev.focus())
+    }
   }, [])
 
   const select = useCallback(
@@ -289,6 +295,9 @@ const CommandPalette = () => {
 
   useEffect(() => {
     if (open) {
+      if (typeof document !== "undefined") {
+        prevFocusRef.current = document.activeElement
+      }
       requestAnimationFrame(() => inputRef.current?.focus())
     }
   }, [open])
@@ -314,6 +323,8 @@ const CommandPalette = () => {
     } else if (e.key === "Escape") {
       e.preventDefault()
       close()
+    } else if (e.key === "Tab") {
+      e.preventDefault()
     }
   }
 
@@ -326,24 +337,44 @@ const CommandPalette = () => {
   return (
     <>
       {open && (
-        <Backdrop onMouseDown={close} role="dialog" aria-modal="true">
-          <Panel onMouseDown={e => e.stopPropagation()}>
+        <Backdrop onMouseDown={close}>
+          <Panel
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search site"
+            onMouseDown={e => e.stopPropagation()}
+          >
             <Input
               ref={inputRef}
               type="text"
+              role="combobox"
+              aria-expanded={filtered.length > 0}
+              aria-controls="cmdk-list"
+              aria-autocomplete="list"
+              aria-activedescendant={
+                filtered[activeIndex] ? `cmdk-${activeIndex}` : undefined
+              }
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={onInputKey}
               placeholder="Search publications and sections…"
-              aria-label="Command palette search"
+              aria-label="Search publications and sections"
             />
             {filtered.length === 0 ? (
               <Empty>No matches</Empty>
             ) : (
-              <ResultList ref={listRef}>
+              <ResultList
+                ref={listRef}
+                id="cmdk-list"
+                role="listbox"
+                aria-label="Search results"
+              >
                 {filtered.map((item, i) => (
                   <ResultItem
                     key={item.id}
+                    id={`cmdk-${i}`}
+                    role="option"
+                    aria-selected={i === activeIndex}
                     $active={i === activeIndex}
                     onMouseEnter={() => setActiveIndex(i)}
                     onMouseDown={e => {

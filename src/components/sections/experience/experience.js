@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react"
+import React, { useState, useEffect, useMemo, useRef } from "react"
 import { useStaticQuery, graphql, withPrefix } from "gatsby"
 import TransitionLink from "@utils/TransitionLink"
 import styled from "styled-components"
@@ -17,7 +17,8 @@ import {
 } from "@components/icons"
 import collaboratorLinks from "@utils/collaboratorLinks"
 import { canonicalKey } from "@utils/normalizeAuthor"
-import { formatPubMonthYear } from "@utils/formatDate"
+import { formatPubDateLabel } from "@utils/formatDate"
+import formatVenueDisplay from "@utils/formatVenue"
 import venueTier from "@utils/venueTier"
 
 const RESEARCH_THREADS = [
@@ -307,6 +308,39 @@ const Experience = () => {
   const publicationsData = data.publications.edges
   const educationData = data.education.edges
   const [activeContentType, setActiveContentType] = useState("publications")
+  const tabRefs = useRef({})
+  const TABS = [
+    { id: "publications", label: "Publications", hash: "" },
+    { id: "jobs", label: "Experience", hash: "experience" },
+    { id: "education", label: "Education", hash: "education" },
+  ]
+
+  const selectTab = (id, hash) => {
+    setActiveContentType(id)
+    if (
+      typeof window !== "undefined" &&
+      window.history &&
+      window.history.replaceState
+    ) {
+      const next = hash ? `#${hash}` : window.location.pathname
+      window.history.replaceState(null, "", next)
+    }
+  }
+
+  const onTabKeyDown = (e, idx) => {
+    let nextIdx = null
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % TABS.length
+    else if (e.key === "ArrowLeft")
+      nextIdx = (idx - 1 + TABS.length) % TABS.length
+    else if (e.key === "Home") nextIdx = 0
+    else if (e.key === "End") nextIdx = TABS.length - 1
+    if (nextIdx !== null) {
+      e.preventDefault()
+      const target = TABS[nextIdx]
+      selectTab(target.id, target.hash)
+      tabRefs.current[target.id]?.focus()
+    }
+  }
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -437,7 +471,8 @@ const Experience = () => {
   const renderPublicationRow = (node, key) => {
     const { frontmatter } = node
     const { venue, title, date, slug } = frontmatter
-    const formatted = formatPubMonthYear(date) || null
+    const formatted = formatPubDateLabel(date, venue) || null
+    const venueDisplay = formatVenueDisplay(venue)
     const isArxivPdf =
       frontmatter.paperurl && /arxiv\.org/.test(frontmatter.paperurl)
 
@@ -459,8 +494,13 @@ const Experience = () => {
           <span className="authors">{renderAuthors(frontmatter.authors)}</span>
         )}
         <div className="meta">
-          {venue && (
-            <span className={`venue ${venueTier(venue)}`}>{venue}</span>
+          {venueDisplay.label && (
+            <span className={`venue ${venueTier(venue)}`}>
+              {venueDisplay.label}
+            </span>
+          )}
+          {venueDisplay.award && (
+            <span className="award">· {venueDisplay.award}</span>
           )}
           {formatted && <span className="date">{formatted}</span>}
         </div>
@@ -562,31 +602,23 @@ const Experience = () => {
   const activeEntries = activeContentType === "jobs" ? jobsData : educationData
 
   return (
-    <StyledJobsSection id="experience">
+    <StyledJobsSection id="experience" data-tab={activeContentType}>
       <StyledText>
         <ContentTypeButtonsContainer role="tablist" aria-label="Profile views">
-          {[
-            { id: "publications", label: "Publications", hash: "" },
-            { id: "jobs", label: "Experience", hash: "experience" },
-            { id: "education", label: "Education", hash: "education" },
-          ].map(({ id, label, hash }) => (
+          {TABS.map(({ id, label, hash }, idx) => (
             <ContentTypeButton
               key={id}
+              ref={el => {
+                tabRefs.current[id] = el
+              }}
+              id={`tab-${id}`}
               type="button"
               role="tab"
               aria-selected={activeContentType === id}
-              onClick={() => {
-                setActiveContentType(id)
-                if (
-                  typeof window !== "undefined" &&
-                  window.history &&
-                  window.history.replaceState
-                ) {
-                  const next = hash ? `#${hash}` : window.location.pathname
-                  window.history.replaceState(null, "", next)
-                }
-              }}
-              disabled={activeContentType === id}
+              aria-controls="tabpanel-experience"
+              tabIndex={activeContentType === id ? 0 : -1}
+              onClick={() => selectTab(id, hash)}
+              onKeyDown={e => onTabKeyDown(e, idx)}
               $isActive={activeContentType === id}
             >
               {label}
@@ -594,7 +626,12 @@ const Experience = () => {
           ))}
         </ContentTypeButtonsContainer>
 
-        <div className="inner">
+        <div
+          className="inner"
+          role="tabpanel"
+          id="tabpanel-experience"
+          aria-labelledby={`tab-${activeContentType}`}
+        >
           {activeContentType === "publications" ? (
             <>
               <TopicFilterBar role="group" aria-label="Filter by research area">
@@ -676,14 +713,14 @@ const Experience = () => {
                   >
                     {showAllPubs
                       ? "Show fewer"
-                      : `Show all ${publicationsData.length} publications ↓`}
+                      : `Show ${otherPublications.length - PUB_LIMIT} more ↓`}
                   </ShowAllButton>
                 ) : (
                   <span />
                 )}
                 <PubIndexLink>
                   <TransitionLink to="/publications">
-                    View all publications &rarr;
+                    All {publicationsData.length} publications &rarr;
                   </TransitionLink>
                 </PubIndexLink>
               </ListFooterRow>
@@ -698,6 +735,8 @@ const Experience = () => {
                 const cardTitle = isJob ? title : frontmatter.degree
                 const cardSubtitle = isJob ? company : venue
                 const range = frontmatter.range
+                  ? frontmatter.range.replace(/\s*-\s*/g, "\u2013")
+                  : ""
                 const gpa = frontmatter.gpa
                 const technologies = frontmatter.technologies
                 const html = node.html

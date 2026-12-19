@@ -1,9 +1,10 @@
-import React, { useMemo, useState, useEffect } from "react"
+import React, { useMemo, useState } from "react"
 import { graphql, Link, withPrefix } from "gatsby"
 import TransitionLink from "@utils/TransitionLink"
 import collaboratorLinks from "@utils/collaboratorLinks"
 import { canonicalKey } from "@utils/normalizeAuthor"
-import { getPubYear, formatPubMonthYear } from "@utils/formatDate"
+import { getPubYear, formatPubDateLabel } from "@utils/formatDate"
+import formatVenueDisplay from "@utils/formatVenue"
 import PropTypes from "prop-types"
 import styled from "styled-components"
 import { Layout, Seo } from "@components"
@@ -210,6 +211,13 @@ const StyledPublication = styled.article`
       ${venueTierStyles}
     }
 
+    .award {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    }
+
     .date {
       font-family: var(--font-mono);
       font-size: 0.76rem;
@@ -344,32 +352,24 @@ const StyledPublication = styled.article`
 
 const PublicationsPage = ({ location, data }) => {
   const publications = data.allMarkdownRemark.edges
-  const siteUrl = data.site.siteMetadata.siteUrl
 
   const [query, setQuery] = useState("")
   const [year, setYear] = useState("All")
   const [venueFilter, setVenueFilter] = useState("All")
-  const [openShare, setOpenShare] = useState(null)
-  const [copiedSlug, setCopiedSlug] = useState(null)
+  const [copiedBib, setCopiedBib] = useState(null)
 
-  useEffect(() => {
-    const onClick = e => {
-      if (!openShare) return
-      const wrapper = e.target.closest?.(".share-wrapper")
-      if (!wrapper || wrapper.getAttribute("data-share") !== openShare) {
-        setOpenShare(null)
-      }
+  const copyBibtex = (key, bibtex) => {
+    if (!bibtex || typeof navigator === "undefined" || !navigator.clipboard) {
+      return
     }
-    const onKey = e => {
-      if (e.key === "Escape") setOpenShare(null)
-    }
-    document.addEventListener("click", onClick)
-    document.addEventListener("keydown", onKey)
-    return () => {
-      document.removeEventListener("click", onClick)
-      document.removeEventListener("keydown", onKey)
-    }
-  }, [openShare])
+    navigator.clipboard
+      .writeText(bibtex)
+      .then(() => {
+        setCopiedBib(key)
+        setTimeout(() => setCopiedBib(k => (k === key ? null : k)), 1600)
+      })
+      .catch(() => {})
+  }
 
   const years = useMemo(() => {
     const set = new Set()
@@ -473,6 +473,7 @@ const PublicationsPage = ({ location, data }) => {
                 date,
                 venue,
                 abstract,
+                bibtex,
                 arxiv,
                 googlescholar,
                 semanticscholar,
@@ -481,20 +482,10 @@ const PublicationsPage = ({ location, data }) => {
                 slides,
               } = frontmatter
 
-              const formattedDate = formatPubMonthYear(date)
+              const formattedDate = formatPubDateLabel(date, venue)
+              const venueDisplay = formatVenueDisplay(venue)
               const isArxivPdf = paperurl && /arxiv\.org/.test(paperurl)
-              const paperUrlAbs =
-                paperurl && paperurl.startsWith("/")
-                  ? `${siteUrl}${paperurl}`
-                  : paperurl
-              const shareUrl = arxiv || paperUrlAbs || `${siteUrl}${slug}`
-              const shareText = `${title}${venue ? " — " + venue : ""}`
-              const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                shareText
-              )}&url=${encodeURIComponent(shareUrl)}`
-              const liHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-                shareUrl
-              )}`
+              const bibKey = slug || String(i)
 
               const renderAuthors = authorsStr => {
                 if (!authorsStr) return null
@@ -538,10 +529,13 @@ const PublicationsPage = ({ location, data }) => {
                   </h2>
                   <p className="authors">{renderAuthors(authors)}</p>
                   <div className="meta">
-                    {venue && (
+                    {venueDisplay.label && (
                       <span className={`venue ${venueTier(venue)}`}>
-                        {venue}
+                        {venueDisplay.label}
                       </span>
+                    )}
+                    {venueDisplay.award && (
+                      <span className="award">· {venueDisplay.award}</span>
                     )}
                     {formattedDate && (
                       <span className="date">{formattedDate}</span>
@@ -626,72 +620,19 @@ const PublicationsPage = ({ location, data }) => {
                         aria-label={`Semantic Scholar — ${title}`}
                       >
                         <Icon name="SemanticScholar" />
-                        Semantic
+                        Semantic Scholar
                       </a>
                     )}
-                    <div className="share-wrapper" data-share={slug}>
+                    {bibtex && (
                       <button
                         type="button"
                         className="share-btn"
-                        aria-haspopup="menu"
-                        aria-expanded={openShare === slug}
-                        onClick={e => {
-                          e.stopPropagation()
-                          setOpenShare(openShare === slug ? null : slug)
-                        }}
+                        onClick={() => copyBibtex(bibKey, bibtex)}
+                        aria-label={`Copy BibTeX — ${title}`}
                       >
-                        <Icon name="Share" /> Share
+                        {copiedBib === bibKey ? "Copied ✓" : "BibTeX"}
                       </button>
-                      {openShare === slug && (
-                        <div
-                          className="share-menu"
-                          role="menu"
-                          aria-label={`Share ${title}`}
-                        >
-                          <a
-                            href={xHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            role="menuitem"
-                          >
-                            <Icon name="Twitter" /> Share on X
-                          </a>
-                          <a
-                            href={liHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            role="menuitem"
-                          >
-                            <Icon name="Linkedin" /> Share on LinkedIn
-                          </a>
-                          <button
-                            type="button"
-                            className="share-btn"
-                            onClick={() => {
-                              if (
-                                typeof navigator !== "undefined" &&
-                                navigator.clipboard
-                              ) {
-                                navigator.clipboard
-                                  .writeText(shareUrl)
-                                  .then(() => {
-                                    setCopiedSlug(slug)
-                                    setTimeout(() => {
-                                      setCopiedSlug(null)
-                                      setOpenShare(null)
-                                    }, 1100)
-                                  })
-                                  .catch(() => {})
-                              }
-                            }}
-                            role="menuitem"
-                            aria-label="Copy link"
-                          >
-                            {copiedSlug === slug ? "Copied ✓" : "Copy link"}
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </StyledPublication>
               )
@@ -730,6 +671,7 @@ export const pageQuery = graphql`
             date
             venue
             abstract
+            bibtex
             arxiv
             googlescholar
             semanticscholar
