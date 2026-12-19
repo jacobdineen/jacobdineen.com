@@ -247,7 +247,15 @@ const SearchButton = styled.button`
 
   .search-label {
     @media (max-width: 380px) {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
   }
 `
@@ -639,7 +647,6 @@ const Layout = ({ children, location }) => {
                 onClick={() =>
                   window.dispatchEvent(new CustomEvent("open-command-palette"))
                 }
-                aria-label="Search"
                 title={`Search (${modKey}+K)`}
               >
                 <svg
