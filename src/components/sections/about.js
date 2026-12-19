@@ -159,8 +159,15 @@ const About = ({ isHome = true }) => {
         <StyledText>
           <NameTag className="name">Jacob Dineen</NameTag>
           <p className="affiliation">
-            CS PhD Student, Arizona State University (ARC Lab) &middot;{" "}
-            <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>
+            CS PhD Student, Arizona State University (
+            <a
+              href="https://arc-asu.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ARC Lab
+            </a>
+            ) &middot; <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>
           </p>
           <p className="bio">
             Advised by{" "}
@@ -172,7 +179,7 @@ const About = ({ isHome = true }) => {
               Ben Zhou
             </a>
             . Research on LLM post-training, reinforcement learning for
-            reasoning, evaluation, and AI safety.
+            reasoning, agent security &amp; control, and evaluation.
           </p>
           <ProfileLinks aria-label="Academic and social profiles">
             <a

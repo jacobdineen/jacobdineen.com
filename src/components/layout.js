@@ -11,6 +11,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react"
 const HOME_SECTIONS = ["experience", "news", "cv"]
 
 const EXPERIENCE_TABS = {
+  publications: { scrollTo: "experience", tab: "publications" },
   education: { scrollTo: "experience", tab: "education" },
   experience: { scrollTo: "experience", tab: "jobs" },
 }
@@ -588,8 +589,23 @@ const Layout = ({ children, location }) => {
                       activeSection === "publications" ? "active" : undefined
                     }
                     aria-current={
-                      activeSection === "publications" ? "page" : undefined
+                      location && location.pathname.startsWith("/publications")
+                        ? "page"
+                        : undefined
                     }
+                    onClick={e => {
+                      if (
+                        location &&
+                        location.pathname === "/" &&
+                        !e.metaKey &&
+                        !e.ctrlKey &&
+                        !e.shiftKey &&
+                        !e.altKey &&
+                        e.button === 0
+                      ) {
+                        handleSectionClick(e, "publications")
+                      }
+                    }}
                   >
                     Publications
                   </Link>

@@ -9,21 +9,30 @@ const StyledCVSection = styled.section`
   padding: 0;
   scroll-margin-top: 84px;
 
-  .cv-toolbar {
+  .cv-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
-    margin: -4px 0 12px;
+    gap: 10px 16px;
+    padding: 12px 14px;
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    border-radius: 6px;
+    background: ${({ theme }) => theme.colors[theme.mode].backgroundSecondary};
     font-family: var(--font-sans);
-    font-size: 0.8rem;
-    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
+    font-size: 0.85rem;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+  }
+
+  .cv-meta {
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    font-size: 0.85rem;
   }
 
   .cv-toolbar-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 14px;
   }
 
@@ -34,9 +43,9 @@ const StyledCVSection = styled.section`
     padding: 2px 0;
     border: none;
     border-bottom: 1px solid transparent;
-    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    color: ${({ theme }) => theme.colors[theme.mode].accent};
     font-family: var(--font-sans);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: 500;
     text-decoration: none;
     background: transparent;
@@ -44,8 +53,9 @@ const StyledCVSection = styled.section`
     transition: color 0.14s ease, border-color 0.14s ease;
 
     &:hover {
-      color: ${({ theme }) => theme.colors[theme.mode].accent};
-      border-bottom-color: ${({ theme }) => theme.colors[theme.mode].accent};
+      color: ${({ theme }) => theme.colors[theme.mode].accentHover};
+      border-bottom-color: ${({ theme }) =>
+        theme.colors[theme.mode].accentHover};
     }
 
     &:after {
@@ -53,44 +63,24 @@ const StyledCVSection = styled.section`
     }
   }
 
-  .cv-frame {
-    width: 100%;
-    height: 560px;
+  .cv-action--secondary {
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+
+    &:hover {
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+      border-bottom-color: ${({ theme }) => theme.colors[theme.mode].accent};
+    }
+  }
+
+  .cv-preview {
+    margin-top: 12px;
+    padding: 12px;
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     border-radius: 6px;
     background: ${({ theme }) => theme.colors[theme.mode].backgroundSecondary};
-    overflow: hidden;
-    transition: height 0.25s ease;
-  }
-
-  .cv-frame.expanded {
-    height: 90vh;
-  }
-
-  @media (max-width: 767px) {
-    .cv-frame {
-      height: 420px;
-    }
-    .cv-frame.expanded {
-      height: 80vh;
-    }
-  }
-
-  .cv-pages {
-    height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: ${({ theme }) => theme.colors[theme.mode].backgroundSecondary};
-    padding: 10px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    outline: none;
-
-    &:focus-visible {
-      box-shadow: inset 0 0 0 2px
-        ${({ theme }) => theme.colors[theme.mode].accent};
-    }
+    gap: 12px;
 
     img {
       display: block;
@@ -103,18 +93,18 @@ const StyledCVSection = styled.section`
           ? "0 1px 3px rgba(17, 24, 39, 0.1)"
           : "0 1px 4px rgba(0, 0, 0, 0.45)"};
     }
-  }
 
-  .cv-frame iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: block;
+    iframe {
+      width: 100%;
+      height: 75vh;
+      border: 0;
+      display: block;
+    }
   }
 `
 
 const Cv = () => {
-  const [expanded, setExpanded] = useState(false)
+  const [showPreview, setShowPreview] = useState(false)
   const cvUrl = "/cv/JacobDineen_CV.pdf"
   const { cvPreview } = useStaticQuery(graphql`
     query {
@@ -128,17 +118,11 @@ const Cv = () => {
   return (
     <StyledCVSection id="cv">
       <h2 className="section-heading">Curriculum Vitae</h2>
-      <div className="cv-toolbar">
-        <span>{expanded ? "Expanded view" : "Preview"}</span>
+      <div className="cv-bar">
+        <span className="cv-meta">
+          PDF{pages.length > 0 ? ` (${pages.length} pages)` : ""}
+        </span>
         <div className="cv-toolbar-actions">
-          <button
-            type="button"
-            className="cv-action"
-            onClick={() => setExpanded(e => !e)}
-            aria-label={expanded ? "Collapse CV" : "Expand CV"}
-          >
-            {expanded ? "Collapse" : "Expand"}
-          </button>
           <a
             href={cvUrl}
             target="_blank"
@@ -147,20 +131,23 @@ const Cv = () => {
           >
             Open PDF ↗
           </a>
-          <a href={cvUrl} download className="cv-action">
+          <a href={cvUrl} download className="cv-action cv-action--secondary">
             Download
           </a>
+          <button
+            type="button"
+            className="cv-action cv-action--secondary"
+            onClick={() => setShowPreview(prev => !prev)}
+            aria-expanded={showPreview}
+          >
+            {showPreview ? "Hide preview" : "Preview inline"}
+          </button>
         </div>
       </div>
-      <div className={`cv-frame${expanded ? " expanded" : ""}`}>
-        {pages.length > 0 ? (
-          <div
-            className="cv-pages"
-            role="region"
-            aria-label="CV preview"
-            tabIndex={0}
-          >
-            {pages.map((page, i) => (
+      {showPreview && (
+        <div className="cv-preview" role="region" aria-label="CV preview">
+          {pages.length > 0 ? (
+            pages.map((page, i) => (
               <img
                 key={page}
                 src={page}
@@ -172,19 +159,19 @@ const Cv = () => {
                 width="1200"
                 height="1553"
                 alt={`CV, page ${i + 1} of ${pages.length}`}
-                loading="lazy"
+                loading={i === 0 ? "eager" : "lazy"}
                 decoding="async"
               />
-            ))}
-          </div>
-        ) : (
-          <iframe
-            src={`${cvUrl}#view=FitH`}
-            title="Jacob Dineen CV"
-            loading="lazy"
-          />
-        )}
-      </div>
+            ))
+          ) : (
+            <iframe
+              src={`${cvUrl}#view=FitH`}
+              title="Jacob Dineen CV"
+              loading="lazy"
+            />
+          )}
+        </div>
+      )}
     </StyledCVSection>
   )
 }

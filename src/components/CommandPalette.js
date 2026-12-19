@@ -29,6 +29,12 @@ const SECTION_ITEMS = [
     path: "/#experience",
   },
   { id: "section-news", type: "section", title: "News", path: "/#news" },
+  {
+    id: "section-service",
+    type: "section",
+    title: "Service",
+    path: "/#service",
+  },
   { id: "section-cv", type: "section", title: "CV", path: "/#cv" },
 ]
 
