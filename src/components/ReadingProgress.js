@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react"
 import styled from "styled-components"
 
-// Thin editorial progress bar at the top of publication detail pages.
+// Thin academic reading progress bar at the top of publication detail pages.
 // Uses GPU-composited scaleX via inline style to avoid styled-components class churn on scroll.
 const Bar = styled.div`
   position: fixed;
@@ -25,28 +25,20 @@ const ReadingProgress = () => {
 
   useEffect(() => {
     const update = () => {
-      const main = document.getElementById("content")
-      const isMainScrollable =
-        main && main.scrollHeight - main.clientHeight > 10
-      const scrollTop = isMainScrollable ? main.scrollTop : window.scrollY
-      const scrollHeight = isMainScrollable
-        ? main.scrollHeight - main.clientHeight
-        : document.documentElement.scrollHeight - window.innerHeight
+      const scrollHeight =
+        document.documentElement.scrollHeight - window.innerHeight
       if (scrollHeight <= 0) {
         setProgress(0)
         return
       }
-      const ratio = Math.max(0, Math.min(1, scrollTop / scrollHeight))
+      const ratio = Math.max(0, Math.min(1, window.scrollY / scrollHeight))
       setProgress(ratio)
     }
     update()
-    const main = document.getElementById("content")
     window.addEventListener("scroll", update, { passive: true })
-    if (main) main.addEventListener("scroll", update, { passive: true })
     window.addEventListener("resize", update)
     return () => {
       window.removeEventListener("scroll", update)
-      if (main) main.removeEventListener("scroll", update)
       window.removeEventListener("resize", update)
     }
   }, [])

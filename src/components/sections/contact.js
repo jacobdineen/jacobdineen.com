@@ -9,23 +9,29 @@ const StyledContactSection = styled.section`
   padding: 0;
   position: relative;
   z-index: 10;
+  scroll-margin-top: 84px;
 
   .lede {
-    margin: 0 0 24px;
+    margin: 0 0 22px;
     max-width: 58ch;
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     font-family: var(--font-sans);
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     line-height: 1.65;
 
     a {
       color: ${({ theme }) => theme.colors[theme.mode].accent};
+      font-weight: 500;
       text-decoration: underline;
+      text-decoration-color: ${({ theme }) =>
+        theme.colors[theme.mode].accentBorder};
       text-decoration-thickness: 1px;
       text-underline-offset: 2px;
 
       &:hover {
         color: ${({ theme }) => theme.colors[theme.mode].accentHover};
+        text-decoration-color: ${({ theme }) =>
+          theme.colors[theme.mode].accentHover};
       }
     }
   }
@@ -65,12 +71,10 @@ const StyledContactSection = styled.section`
     width: 100%;
     text-align: left;
     margin-bottom: 1rem;
-    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-family: var(--font-mono);
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+    font-size: 0.82rem;
+    font-weight: 500;
+    font-family: var(--font-sans);
   }
 
   input,
@@ -79,17 +83,19 @@ const StyledContactSection = styled.section`
     background: ${({ theme }) => theme.colors[theme.mode].surface};
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-size: 0.94rem;
-    padding: 11px 14px;
+    font-size: 0.92rem;
+    padding: 10px 13px;
     margin-top: 6px;
     text-align: left;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
     font-family: var(--font-sans);
-    border-radius: 5px;
+    border-radius: 6px;
 
     &:focus {
       outline: none;
       border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+      box-shadow: 0 0 0 3px
+        ${({ theme }) => theme.colors[theme.mode].accentSoft};
     }
 
     &::placeholder {
@@ -98,7 +104,7 @@ const StyledContactSection = styled.section`
   }
 
   textarea {
-    min-height: 140px;
+    min-height: 136px;
     resize: vertical;
     line-height: 1.6;
   }
@@ -107,29 +113,43 @@ const StyledContactSection = styled.section`
     display: flex;
     justify-content: flex-start;
     gap: 12px;
-    margin-top: 6px;
+    margin-top: 4px;
     width: 100%;
   }
 
   button[type="submit"] {
-    background: ${({ theme }) => theme.colors[theme.mode].accent};
-    border: 1px solid ${({ theme }) => theme.colors[theme.mode].accent};
-    color: #faf8f4;
+    background: ${({ theme }) =>
+      theme.mode === "light" ? theme.colors[theme.mode].accent : "#2563eb"};
+    border: 1px solid
+      ${({ theme }) =>
+        theme.mode === "light" ? theme.colors[theme.mode].accent : "#2563eb"};
+    color: #ffffff;
     font-family: var(--font-sans);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 500;
-    padding: 10px 22px;
+    padding: 9px 20px;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-    border-radius: 5px;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+    border-radius: 6px;
 
     &:hover {
-      background: ${({ theme }) => theme.colors[theme.mode].accentHover};
-      border-color: ${({ theme }) => theme.colors[theme.mode].accentHover};
+      background: ${({ theme }) =>
+        theme.mode === "light"
+          ? theme.colors[theme.mode].accentHover
+          : "#1d4ed8"};
+      border-color: ${({ theme }) =>
+        theme.mode === "light"
+          ? theme.colors[theme.mode].accentHover
+          : "#1d4ed8"};
     }
 
     &:active {
       transform: translateY(1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid ${({ theme }) => theme.colors[theme.mode].accent};
+      outline-offset: 2px;
     }
 
     &:disabled {
@@ -140,29 +160,35 @@ const StyledContactSection = styled.section`
   }
 
   .form-status {
-    margin-top: 18px;
+    margin-top: 16px;
     max-width: 620px;
-    padding: 12px 16px;
+    padding: 11px 14px;
     background: ${({ theme }) =>
       theme.mode === "light"
-        ? "rgba(42, 98, 88, 0.08)"
-        : "rgba(118, 192, 179, 0.12)"};
-    color: ${({ theme }) => (theme.mode === "light" ? "#2a6258" : "#76c0b3")};
-    font-size: 0.88rem;
+        ? "rgba(21, 128, 61, 0.08)"
+        : "rgba(74, 222, 128, 0.1)"};
+    color: ${({ theme }) => (theme.mode === "light" ? "#15803d" : "#4ade80")};
+    font-size: 0.86rem;
     font-weight: 500;
     font-family: var(--font-sans);
-    border-radius: 5px;
+    border-radius: 6px;
     border: 1px solid
       ${({ theme }) =>
         theme.mode === "light"
-          ? "rgba(42, 98, 88, 0.25)"
-          : "rgba(118, 192, 179, 0.3)"};
+          ? "rgba(21, 128, 61, 0.25)"
+          : "rgba(74, 222, 128, 0.28)"};
     text-align: left;
 
     &.error {
-      background: ${({ theme }) => theme.colors[theme.mode].accentSoft};
-      color: ${({ theme }) => theme.colors[theme.mode].accent};
-      border-color: ${({ theme }) => theme.colors[theme.mode].accentBorder};
+      background: ${({ theme }) =>
+        theme.mode === "light"
+          ? "rgba(185, 28, 28, 0.08)"
+          : "rgba(248, 113, 113, 0.1)"};
+      color: ${({ theme }) => (theme.mode === "light" ? "#b91c1c" : "#f87171")};
+      border-color: ${({ theme }) =>
+        theme.mode === "light"
+          ? "rgba(185, 28, 28, 0.25)"
+          : "rgba(248, 113, 113, 0.28)"};
     }
 
     a {
@@ -205,7 +231,7 @@ const Contact = () => {
 
   return (
     <StyledContactSection id="contact">
-      <h2 className="section-heading">Get In Touch</h2>
+      <h2 className="section-heading">Contact</h2>
       <p className="lede">
         Questions about a paper, or interested in collaborating? Send a note
         below or email <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>.

@@ -11,14 +11,14 @@ const StyledFooter = styled.footer`
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   color: ${({ theme }) => theme.colors[theme.mode].textMuted};
 
   a {
     color: inherit;
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color 0.14s ease;
 
     &:hover {
       color: ${({ theme }) => theme.colors[theme.mode].accent};
@@ -30,7 +30,7 @@ const StyledFooter = styled.footer`
   }
 
   @media (max-width: 480px) {
-    font-size: 0.66rem;
+    font-size: 0.74rem;
   }
 `
 
@@ -38,7 +38,10 @@ const Footer = () => {
   const year = new Date().getFullYear()
   return (
     <StyledFooter>
-      <span>© {year} Jacob Dineen · Phoenix, AZ</span>
+      <span>
+        © {year} Jacob Dineen · Phoenix, AZ ·{" "}
+        <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>
+      </span>
       <span>
         Built with{" "}
         <a

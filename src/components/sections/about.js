@@ -1,6 +1,5 @@
 import React from "react"
 import PropTypes from "prop-types"
-import { Link } from "gatsby"
 import { StaticImage } from "gatsby-plugin-image"
 import styled from "styled-components"
 import {
@@ -10,33 +9,118 @@ import {
   IconAlphaxiv,
   IconTwitter,
 } from "@components/icons"
-import {
-  IconLinkedinMono,
-  IconMail,
-  IconGScholarMono,
-} from "@components/icons/mono"
+import { IconLinkedinMono, IconGScholarMono } from "@components/icons/mono"
 
-const SidebarIcons = styled.div`
-  display: flex;
-  gap: 2px;
-  justify-content: center;
-  flex-wrap: nowrap;
+const StyledAboutSection = styled.section`
+  width: 100%;
+  padding: 0 0 24px;
+  border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
-  @media (max-width: 767px) {
-    justify-content: flex-start;
-  }
-
-  a {
+  .inner {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    background: transparent;
-    border: none;
-    border-radius: 4px;
-    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
-    transition: color 0.16s ease;
+    gap: 24px;
+
+    @media (max-width: 559px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+  }
+`
+
+const StyledPic = styled.div`
+  position: relative;
+  width: 112px;
+  height: 112px;
+  min-width: 112px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+
+  .img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+`
+
+const StyledText = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+
+  .name {
+    font-family: var(--font-sans);
+    font-size: 1.65rem;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors[theme.mode].text};
+    margin: 0 0 6px 0;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .affiliation {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    margin: 0 0 6px 0;
+    line-height: 1.45;
+
+    a {
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+      text-decoration: none;
+
+      &:hover {
+        color: ${({ theme }) => theme.colors[theme.mode].accentHover};
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+  }
+
+  .bio {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    margin: 0 0 12px 0;
+    line-height: 1.55;
+
+    a {
+      color: ${({ theme }) => theme.colors[theme.mode].accent};
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+
+      &:hover {
+        color: ${({ theme }) => theme.colors[theme.mode].accentHover};
+      }
+    }
+  }
+`
+
+const ProfileLinks = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    text-decoration: none;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: color 0.15s ease;
 
     &:hover {
       color: ${({ theme }) => theme.colors[theme.mode].accent};
@@ -46,150 +130,12 @@ const SidebarIcons = styled.div`
       display: none;
     }
 
-    @media (min-width: 768px) {
-      width: 30px;
-      height: 30px;
+    svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.82;
     }
-  }
-
-  svg {
-    width: 15px;
-    height: 15px;
-
-    @media (min-width: 768px) {
-      width: 16px;
-      height: 16px;
-    }
-  }
-`
-
-const StyledAboutSection = styled.div`
-  width: 100%;
-  margin: 0 auto;
-  background: transparent;
-  padding: 0;
-
-  .inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 0;
-    width: 100%;
-  }
-
-  @media (max-width: 767px) {
-    .inner {
-      flex-direction: row;
-      gap: 12px;
-      padding: 0;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .inner {
-      gap: 14px;
-    }
-  }
-`
-
-const StyledText = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  width: 100%;
-
-  @media (max-width: 767px) {
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .site-name {
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    font-weight: 500;
-    color: ${({ theme }) => theme.colors[theme.mode].text};
-    margin: 0 0 3px 0;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    font-optical-sizing: auto;
-
-    @media (min-width: 768px) {
-      font-size: clamp(1.65rem, 2.6vw, 2rem);
-      margin: 0 0 6px 0;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-      transition: color 0.15s ease;
-
-      &:after {
-        display: none;
-      }
-
-      &:hover {
-        color: ${({ theme }) => theme.colors[theme.mode].accent};
-      }
-    }
-  }
-
-  .tagline {
-    font-family: var(--font-sans);
-    font-size: 0.74rem;
-    font-weight: 400;
-    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    margin: 0 0 8px 0;
-    line-height: 1.45;
-
-    @media (min-width: 768px) {
-      font-size: 0.84rem;
-      margin: 0 0 14px 0;
-    }
-  }
-`
-
-const StyledPic = styled.div`
-  position: relative;
-  width: 52px;
-  min-width: 52px;
-  display: flex;
-  justify-content: center;
-  flex-shrink: 0;
-
-  @media (min-width: 768px) {
-    width: 132px;
-    min-width: 132px;
-  }
-
-  @media (min-width: 1080px) {
-    width: 148px;
-    min-width: 148px;
-  }
-
-  a {
-    display: block;
-    position: relative;
-    width: 100%;
-    border-radius: 50%;
-    padding: 3px;
-    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-    transition: border-color 0.18s ease, opacity 0.18s ease;
-
-    &:after {
-      display: none;
-    }
-
-    &:hover {
-      border-color: ${({ theme }) => theme.colors[theme.mode].accent};
-    }
-  }
-
-  .img {
-    position: relative;
-    border-radius: 50%;
-    box-shadow: none;
   }
 `
 
@@ -200,25 +146,44 @@ const About = ({ isHome = true }) => {
     <StyledAboutSection id="about">
       <div className="inner">
         <StyledPic>
-          <Link to="/" aria-label="Home">
-            <StaticImage
-              className="img"
-              src="../../images/me.jpg"
-              width={340}
-              quality={85}
-              formats={["AUTO", "WEBP", "AVIF"]}
-              alt="Jacob Dineen"
-            />
-          </Link>
+          <StaticImage
+            className="img"
+            src="../../images/me.jpg"
+            width={260}
+            quality={85}
+            formats={["AUTO", "WEBP", "AVIF"]}
+            alt="Jacob Dineen"
+            loading="eager"
+          />
         </StyledPic>
         <StyledText>
-          <NameTag className="site-name">
-            <Link to="/">Jacob Dineen</Link>
-          </NameTag>
-          <div className="tagline">
-            CS PhD Student, ASU &middot; AI Safety &amp; Post-Training
-          </div>
-          <SidebarIcons aria-label="Social and academic profiles">
+          <NameTag className="name">Jacob Dineen</NameTag>
+          <p className="affiliation">
+            CS PhD Student, Arizona State University (ARC Lab) &middot;{" "}
+            <a href="mailto:jdineen@asu.edu">jdineen@asu.edu</a>
+          </p>
+          <p className="bio">
+            Advised by{" "}
+            <a
+              href="http://xuanyu.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ben Zhou
+            </a>
+            . Research on LLM post-training, reinforcement learning for
+            reasoning, evaluation, and AI safety.
+          </p>
+          <ProfileLinks aria-label="Academic and social profiles">
+            <a
+              href="https://scholar.google.com/citations?user=2sYaEtQAAAAJ&hl=en"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Google Scholar"
+            >
+              <IconGScholarMono />
+              <span>Google Scholar</span>
+            </a>
             <a
               href="https://github.com/jacobdineen"
               target="_blank"
@@ -226,14 +191,7 @@ const About = ({ isHome = true }) => {
               aria-label="GitHub"
             >
               <IconGitHub />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/jacobdineen/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-            >
-              <IconLinkedinMono />
+              <span>GitHub</span>
             </a>
             <a
               href="https://x.com/jakedineenasu"
@@ -242,14 +200,16 @@ const About = ({ isHome = true }) => {
               aria-label="X (Twitter)"
             >
               <IconTwitter />
+              <span>X</span>
             </a>
             <a
-              href="https://scholar.google.com/citations?user=2sYaEtQAAAAJ&hl=en"
+              href="https://www.linkedin.com/in/jacobdineen/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Google Scholar"
+              aria-label="LinkedIn"
             >
-              <IconGScholarMono />
+              <IconLinkedinMono />
+              <span>LinkedIn</span>
             </a>
             <a
               href="https://www.semanticscholar.org/author/Jacob-Dineen/1576998836"
@@ -258,6 +218,7 @@ const About = ({ isHome = true }) => {
               aria-label="Semantic Scholar"
             >
               <IconSemanticScholar />
+              <span>Semantic Scholar</span>
             </a>
             <a
               href="https://orcid.org/0000-0002-0013-0740"
@@ -266,6 +227,7 @@ const About = ({ isHome = true }) => {
               aria-label="ORCID"
             >
               <IconOrcid />
+              <span>ORCID</span>
             </a>
             <a
               href="https://www.alphaxiv.org/@jacob-dineen"
@@ -274,11 +236,9 @@ const About = ({ isHome = true }) => {
               aria-label="alphaXiv"
             >
               <IconAlphaxiv />
+              <span>alphaXiv</span>
             </a>
-            <a href="mailto:jdineen@asu.edu" aria-label="Send email">
-              <IconMail />
-            </a>
-          </SidebarIcons>
+          </ProfileLinks>
         </StyledText>
       </div>
     </StyledAboutSection>

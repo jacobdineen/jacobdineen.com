@@ -11,7 +11,7 @@ const GlobalStyle = createGlobalStyle`
     box-sizing: border-box;
     width: 100%;
     scroll-behavior: smooth;
-    scroll-padding-top: 24px;
+    scroll-padding-top: 72px;
     scrollbar-width: thin;
     scrollbar-color: ${({ theme }) => theme.colors[theme.mode].borderStrong}
       ${({ theme }) => theme.colors[theme.mode].background};
@@ -26,8 +26,8 @@ const GlobalStyle = createGlobalStyle`
   ::selection {
     background-color: ${({ theme }) =>
       theme.mode === "light"
-        ? "rgba(158, 66, 41, 0.16)"
-        : "rgba(224, 122, 95, 0.28)"};
+        ? "rgba(29, 78, 216, 0.15)"
+        : "rgba(96, 165, 250, 0.28)"};
     color: ${({ theme }) => theme.colors[theme.mode].text};
   }
 
@@ -104,6 +104,8 @@ const GlobalStyle = createGlobalStyle`
     width: 100%;
     min-height: 100%;
     overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
     background-color: ${({ theme }) => theme.colors[theme.mode].background};
@@ -113,15 +115,6 @@ const GlobalStyle = createGlobalStyle`
     line-height: 1.65;
     letter-spacing: -0.008em;
     transition: background-color 0.18s ease, color 0.18s ease;
-
-    @media (max-width: 767px) {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    @media (min-width: 768px) {
-      overflow-y: hidden;
-    }
 
     &.hidden {
       overflow: hidden;
@@ -138,42 +131,42 @@ const GlobalStyle = createGlobalStyle`
   section {
     margin: 0 auto;
     padding: 0;
-    max-width: 780px;
+    width: 100%;
+    max-width: 820px;
   }
 
   h1, h2, h3 {
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-family: var(--font-serif);
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-weight: 600;
     letter-spacing: -0.02em;
-    line-height: 1.2;
-    font-optical-sizing: auto;
+    line-height: 1.25;
   }
 
   h4, h5, h6 {
     color: ${({ theme }) => theme.colors[theme.mode].text};
+    font-family: var(--font-sans);
     font-weight: 600;
     letter-spacing: -0.015em;
     line-height: 1.3;
   }
 
-  /* Unified editorial section heading — clean Fraunces title with full-width hairline rule */
+  /* Clean academic section heading with subtle bottom rule */
   .numbered-heading,
   .section-heading {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
-    margin: 0 0 24px;
-    padding-bottom: 12px;
+    margin: 0 0 18px;
+    padding-bottom: 10px;
     width: 100%;
     border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-    font-family: var(--font-serif);
-    font-size: clamp(1.35rem, 2.6vw, 1.6rem);
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 600;
     letter-spacing: -0.02em;
     color: ${({ theme }) => theme.colors[theme.mode].text};
-    font-optical-sizing: auto;
   }
 
   img,
@@ -254,8 +247,8 @@ const GlobalStyle = createGlobalStyle`
     & > code {
       background-color: ${({ theme }) =>
         theme.mode === "light"
-          ? "rgba(26, 25, 23, 0.06)"
-          : "rgba(242, 237, 228, 0.09)"};
+          ? "rgba(17, 24, 39, 0.06)"
+          : "rgba(243, 244, 246, 0.1)"};
       color: inherit;
       font-size: var(--fz-sm);
       border-radius: var(--border-radius-sm);

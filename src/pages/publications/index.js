@@ -13,28 +13,30 @@ import venueTierStyles from "@styles/venueTierStyles"
 
 const StyledPageContainer = styled.div`
   width: 100%;
-  max-width: 780px;
+  max-width: 820px;
   margin: 0 auto;
   padding: 0 0 48px;
 
   header {
-    margin-bottom: 28px;
-    padding-bottom: 20px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
     border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
 
     h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(1.85rem, 4vw, 2.4rem);
-      font-weight: 500;
-      letter-spacing: -0.025em;
+      font-family: var(--font-sans);
+      font-size: clamp(1.75rem, 3.5vw, 2.15rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: ${({ theme }) => theme.colors[theme.mode].text};
       margin: 0 0 8px;
-      font-optical-sizing: auto;
     }
 
     .subtitle {
       color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 400;
+      line-height: 1.55;
       margin: 0;
 
       a {
@@ -53,7 +55,7 @@ const StyledPageContainer = styled.div`
 
 const StyledFilters = styled.div`
   display: grid;
-  grid-template-columns: 1fr 120px 160px;
+  grid-template-columns: 1fr 128px 168px;
   gap: 8px;
   margin: 0 0 24px 0;
 
@@ -68,15 +70,17 @@ const StyledFilters = styled.div`
     background: ${({ theme }) => theme.colors[theme.mode].surface};
     color: ${({ theme }) => theme.colors[theme.mode].text};
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-    border-radius: 4px;
+    border-radius: 5px;
     padding: 8px 11px;
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     font-family: var(--font-sans);
     outline: none;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
     &:focus {
       border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+      box-shadow: 0 0 0 2px
+        ${({ theme }) => theme.colors[theme.mode].accentSoft};
     }
 
     &::placeholder {
@@ -98,24 +102,27 @@ const StyledPublicationsList = styled.div`
 const EmptyState = styled.div`
   padding: 32px 0;
   color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 
   button {
-    background: transparent;
+    background: ${({ theme }) => theme.colors[theme.mode].surface};
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-    border-radius: 4px;
-    padding: 4px 10px;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    border-radius: 5px;
+    padding: 6px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
     color: ${({ theme }) => theme.colors[theme.mode].accent};
     cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
 
     &:hover {
       border-color: ${({ theme }) => theme.colors[theme.mode].accent};
+      background: ${({ theme }) => theme.colors[theme.mode].accentSoft};
     }
   }
 `
@@ -134,13 +141,12 @@ const StyledPublication = styled.article`
   }
 
   h2 {
-    font-family: var(--font-serif);
-    font-size: 1.1rem;
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-size: 1.06rem;
+    font-weight: 600;
     margin: 0 0 6px;
     letter-spacing: -0.015em;
-    line-height: 1.32;
-    font-optical-sizing: auto;
+    line-height: 1.38;
 
     a {
       color: ${({ theme }) => theme.colors[theme.mode].text};
@@ -158,13 +164,13 @@ const StyledPublication = styled.article`
 
   .authors {
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    font-size: 0.82rem;
+    font-size: 0.86rem;
     margin: 0 0 8px;
-    line-height: 1.5;
+    line-height: 1.55;
 
     .me {
       color: ${({ theme }) => theme.colors[theme.mode].text};
-      font-weight: 500;
+      font-weight: 600;
     }
 
     a {
@@ -190,27 +196,31 @@ const StyledPublication = styled.article`
     align-items: center;
     gap: 10px;
     margin-bottom: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
     flex-wrap: wrap;
 
     .venue {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
       color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
       border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
-      padding: 2px 7px;
-      border-radius: 3px;
+      padding: 2px 8px;
+      border-radius: 4px;
 
       ${venueTierStyles}
     }
 
     .date {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
       color: ${({ theme }) => theme.colors[theme.mode].textMuted};
     }
   }
 
   .abstract {
     color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     line-height: 1.6;
     margin: 0 0 10px;
     display: -webkit-box;
@@ -240,9 +250,12 @@ const StyledPublication = styled.article`
       padding: 6px;
       display: grid;
       gap: 2px;
-      min-width: 168px;
+      min-width: 172px;
       z-index: 10;
-      box-shadow: 0 10px 26px rgba(26, 25, 23, 0.14);
+      box-shadow: ${({ theme }) =>
+        theme.mode === "light"
+          ? "0 8px 24px rgba(15, 23, 42, 0.1)"
+          : "0 10px 28px rgba(0, 0, 0, 0.45)"};
 
       a,
       button.share-btn {
@@ -266,8 +279,9 @@ const StyledPublication = styled.article`
       gap: 4px;
       min-height: 26px;
       color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 500;
       text-decoration: none;
       border-bottom: 1px solid transparent;
       transition: color 0.14s ease, border-color 0.14s ease;
@@ -303,8 +317,9 @@ const StyledPublication = styled.article`
       border: none;
       border-bottom: 1px solid transparent;
       padding: 0;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 500;
       cursor: pointer;
       transition: color 0.14s ease, border-color 0.14s ease;
 

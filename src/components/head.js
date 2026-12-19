@@ -133,7 +133,7 @@ const Seo = ({
         content={noindex ? "noindex, follow" : "index, follow"}
       />
       {/* Warm archival paper background; Layout updates it when theme toggles. */}
-      <meta name="theme-color" content="#faf8f4" />
+      <meta name="theme-color" content="#ffffff" />
       {!noindex && <link rel="canonical" href={url} />}
       {children}
     </>
