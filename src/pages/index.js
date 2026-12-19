@@ -1,7 +1,16 @@
 import React from "react"
 import PropTypes from "prop-types"
 import styled from "styled-components"
-import { Layout, About, Experience, News, Cv, Footer, Seo } from "@components"
+import {
+  Layout,
+  About,
+  Experience,
+  News,
+  Service,
+  Cv,
+  Footer,
+  Seo,
+} from "@components"
 
 const StyledHomeColumn = styled.div`
   width: 100%;
@@ -23,6 +32,7 @@ const IndexPage = ({ location }) => (
       <About isHome />
       <Experience />
       <News />
+      <Service />
       <Cv />
       <Footer />
     </StyledHomeColumn>

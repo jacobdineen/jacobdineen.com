@@ -310,7 +310,11 @@ const Experience = () => {
 
   useEffect(() => {
     if (typeof window === "undefined") return
-    const HASH_TO_TAB = { education: "education", experience: "jobs" }
+    const HASH_TO_TAB = {
+      publications: "publications",
+      education: "education",
+      experience: "jobs",
+    }
     const applyHash = () => {
       const id = window.location.hash.replace("#", "")
       if (HASH_TO_TAB[id]) setActiveContentType(HASH_TO_TAB[id])
