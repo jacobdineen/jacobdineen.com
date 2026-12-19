@@ -177,11 +177,6 @@ const GlobalStyle = createGlobalStyle`
     vertical-align: middle;
   }
 
-  img[alt=""],
-  img:not([alt]) {
-    filter: blur(5px);
-  }
-
   svg {
     width: 100%;
     height: 100%;
@@ -284,6 +279,43 @@ const GlobalStyle = createGlobalStyle`
 
   .gatsby-image-outer-wrapper {
     height: 100%;
+  }
+
+  @media print {
+    header,
+    nav[aria-label="Main navigation"],
+    .nav-actions,
+    .cv-bar,
+    .share-wrapper,
+    button {
+      display: none !important;
+    }
+
+    html,
+    body,
+    main {
+      background: #ffffff !important;
+      color: #111827 !important;
+    }
+
+    main {
+      max-width: none !important;
+      padding: 0 !important;
+    }
+
+    a {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+
+    article,
+    li {
+      break-inside: avoid;
+    }
+
+    pre {
+      white-space: pre-wrap;
+    }
   }
 
   ${TransitionStyles};

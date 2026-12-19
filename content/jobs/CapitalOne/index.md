@@ -1,7 +1,7 @@
 ---
 date: "2024-12-30"
 title: "Data Scientist"
-company: "Capital One (DS)"
+company: "Capital One"
 range: "2021 - 2022"
 technologies:
   - name:

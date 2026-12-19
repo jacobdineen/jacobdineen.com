@@ -2,7 +2,7 @@
 date: "2024-12-30"
 venue: "University of Virginia"
 degree: "M.Sc. Computer Science"
-gpa: "4.00/4.00"
+gpa: "3.96/4.00"
 range: "2019 - 2021"
 collection: publications
 technologies:

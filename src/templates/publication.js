@@ -6,8 +6,10 @@ import { canonicalKey } from "@utils/normalizeAuthor"
 import {
   parsePubDate,
   formatPubMonthYear,
+  formatPubDateLabel,
   formatCitationDate,
 } from "@utils/formatDate"
+import formatVenueDisplay from "@utils/formatVenue"
 import PropTypes from "prop-types"
 import styled from "styled-components"
 import { Layout, ReadingProgress, Seo } from "@components"
@@ -123,6 +125,13 @@ const StyledPublicationHeader = styled.header`
       background: transparent;
 
       ${venueTierStyles}
+    }
+
+    .award {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     }
 
     .date {
@@ -448,15 +457,37 @@ const StyledRelated = styled.nav`
   }
 
   .venue {
-    display: block;
-    margin-top: 4px;
+    display: inline-block;
+    margin-top: 6px;
     font-family: var(--font-sans);
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 500;
-    line-height: 1.4;
-    color: ${({ theme }) => theme.colors[theme.mode].textMuted};
-    overflow-wrap: anywhere;
-    word-break: normal;
+    line-height: 1.45;
+    padding: 1px 7px;
+    border-radius: 4px;
+    border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+
+    ${venueTierStyles}
+  }
+
+  .related-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+
+    .venue {
+      margin-top: 0;
+    }
+
+    .award {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
+    }
   }
 
   .index-links {
@@ -486,12 +517,20 @@ const StyledRelated = styled.nav`
 const StyledBibtex = styled.div`
   margin: 40px 0;
 
-  h2 {
-    font-family: var(--font-sans);
-    font-size: 1.2rem;
+  .citation-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin: 0 0 14px;
     padding-bottom: 10px;
     border-bottom: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+  }
+
+  h2 {
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    margin: 0;
     color: ${({ theme }) => theme.colors[theme.mode].text};
     font-weight: 600;
     letter-spacing: -0.015em;
@@ -503,6 +542,7 @@ const StyledBibtex = styled.div`
     padding: 18px 20px;
     overflow-x: auto;
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
+    margin: 0;
 
     code {
       font-family: var(--font-mono);
@@ -513,19 +553,19 @@ const StyledBibtex = styled.div`
   }
 
   button {
-    margin-top: 12px;
-    padding: 7px 14px;
+    padding: 5px 11px;
     background-color: ${({ theme }) => theme.colors[theme.mode].surface};
     border: 1px solid ${({ theme }) => theme.colors[theme.mode].border};
     border-radius: 5px;
-    color: ${({ theme }) => theme.colors[theme.mode].text};
+    color: ${({ theme }) => theme.colors[theme.mode].textSecondary};
     font-family: var(--font-sans);
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 500;
     cursor: pointer;
     transition: var(--transition);
 
-    &:hover {
+    &:hover,
+    &.copied {
       border-color: ${({ theme }) => theme.colors[theme.mode].accent};
       color: ${({ theme }) => theme.colors[theme.mode].accent};
       background-color: ${({ theme }) => theme.colors[theme.mode].accentSoft};
@@ -823,21 +863,50 @@ const PublicationTemplate = ({ data, location }) => {
     tldr,
   } = frontmatter
 
+  const TAG_WEIGHTS = {
+    safety: 4,
+    security: 4,
+    alignment: 4,
+    "self-play": 3,
+    "formal-methods": 3,
+    "game-theory": 3,
+    "program-synthesis": 3,
+    "inference-time": 3,
+    multimodal: 3,
+    retrieval: 3,
+    medical: 3,
+    interpretability: 3,
+    distillation: 3,
+    pretraining: 3,
+    survey: 3,
+    agents: 2,
+    rl: 2,
+    "post-training": 2,
+    robustness: 2,
+    evaluation: 1,
+    reasoning: 1,
+  }
   const myTags = new Set(tags || [])
   const related = allPubs
     .map(n => n.frontmatter)
     .filter(f => f.slug && f.slug !== slug)
     .map(f => ({
       ...f,
-      shared: (f.tags || []).filter(t => myTags.has(t)).length,
+      score: (f.tags || []).reduce(
+        (sum, t) => sum + (myTags.has(t) ? TAG_WEIGHTS[t] || 2 : 0),
+        0
+      ),
     }))
+    .filter(f => f.score >= 2)
     .sort(
       (a, b) =>
-        b.shared - a.shared || String(b.date).localeCompare(String(a.date))
+        b.score - a.score || String(b.date).localeCompare(String(a.date))
     )
     .slice(0, 4)
 
-  const { tier, displayDate, sitePdfPath, paperUrlAbs } = paperMeta(data)
+  const { tier, sitePdfPath, paperUrlAbs } = paperMeta(data)
+  const venueDisplay = formatVenueDisplay(venue)
+  const displayDateLabel = formatPubDateLabel(date, venue)
   const shareUrl = arxiv || paperUrlAbs || `${siteUrl}${slug}`
 
   const [bibCopied, setBibCopied] = useState(false)
@@ -979,8 +1048,15 @@ const PublicationTemplate = ({ data, location }) => {
           <p className="authors">{renderAuthors(authors)}</p>
           {(venue || date) && (
             <div className="meta">
-              {venue && <span className={`venue ${tier}`}>{venue}</span>}
-              {displayDate && <span className="date">{displayDate}</span>}
+              {venueDisplay.label && (
+                <span className={`venue ${tier}`}>{venueDisplay.label}</span>
+              )}
+              {venueDisplay.award && (
+                <span className="award">· {venueDisplay.award}</span>
+              )}
+              {displayDateLabel && (
+                <span className="date">{displayDateLabel}</span>
+              )}
             </div>
           )}
         </StyledPublicationHeader>
@@ -1078,17 +1154,6 @@ const PublicationTemplate = ({ data, location }) => {
               <Icon name="Slides" />
               Slides
             </a>
-          )}
-          {bibtex && (
-            <button
-              type="button"
-              className={`bib-btn${bibCopied ? " copied" : ""}`}
-              onClick={copyBibtex}
-              aria-live="polite"
-            >
-              <Icon name="Bookmark" />
-              {bibCopied ? "Copied ✓" : "BibTeX"}
-            </button>
           )}
           {slug && (
             <div className="share-wrapper" ref={shareRef}>
@@ -1215,35 +1280,56 @@ const PublicationTemplate = ({ data, location }) => {
         {html && <StyledBody dangerouslySetInnerHTML={{ __html: html }} />}
 
         {bibtex && (
-          <StyledBibtex>
-            <h2>Citation</h2>
+          <StyledBibtex id="citation">
+            <div className="citation-header">
+              <h2>Citation</h2>
+              <button
+                type="button"
+                className={bibCopied ? "copied" : undefined}
+                onClick={copyBibtex}
+                aria-live="polite"
+              >
+                {bibCopied ? "Copied ✓" : "Copy BibTeX"}
+              </button>
+            </div>
             <pre>
               <code>{bibtex}</code>
             </pre>
-            <button type="button" onClick={copyBibtex}>
-              {bibCopied ? "Copied ✓" : "Copy BibTeX"}
-            </button>
           </StyledBibtex>
         )}
 
-        {related.length > 0 && (
-          <StyledRelated aria-label="Related papers">
-            <h2>Related papers</h2>
-            <ul>
-              {related.map(r => (
-                <li key={r.slug}>
-                  <Link to={r.slug}>{r.title}</Link>
-                  {r.venue && <span className="venue">{r.venue}</span>}
-                  {r.tldr && <p>{r.tldr}</p>}
-                </li>
-              ))}
-            </ul>
-            <p className="index-links">
-              <Link to="/publications">All publications</Link>
-              <Link to="/collaborators">Collaborators</Link>
-            </p>
-          </StyledRelated>
-        )}
+        <StyledRelated aria-label="Related papers and navigation">
+          {related.length > 0 && (
+            <>
+              <h2>Related papers</h2>
+              <ul>
+                {related.map(r => {
+                  const rv = formatVenueDisplay(r.venue)
+                  return (
+                    <li key={r.slug}>
+                      <Link to={r.slug}>{r.title}</Link>
+                      {rv.label && (
+                        <div className="related-meta">
+                          <span className={`venue ${venueTier(r.venue)}`}>
+                            {rv.label}
+                          </span>
+                          {rv.award && (
+                            <span className="award">· {rv.award}</span>
+                          )}
+                        </div>
+                      )}
+                      {r.tldr && <p>{r.tldr}</p>}
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
+          <p className="index-links">
+            <Link to="/publications">All publications</Link>
+            <Link to="/collaborators">Collaborators</Link>
+          </p>
+        </StyledRelated>
       </StyledPublicationContainer>
     </Layout>
   )

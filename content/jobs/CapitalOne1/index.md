@@ -1,7 +1,7 @@
 ---
 date: "2024-12-29"
-title: "Ph.D. Internships in Data Science & Applied Research"
-company: "Capital One (Internships)"
+title: "Applied Research Intern, Center for Machine Learning (C4ML)"
+company: "Capital One"
 range: "2020 - 2021"
 technologies:
   - name:

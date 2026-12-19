@@ -34,6 +34,20 @@ const formatPubMonthYear = date => {
   })
 }
 
+const formatPubDateLabel = (date, venue) => {
+  const base = formatPubMonthYear(date)
+  if (!base) return ""
+  const pubYear = getPubYear(date)
+  const v = String(venue || "")
+  const isPreprint = /preprint|pending|under review|arxiv/i.test(v)
+  const venueYearMatch = v.match(/\b(20\d{2})\b/)
+  const venueYear = venueYearMatch ? Number(venueYearMatch[1]) : null
+  if (!isPreprint && venueYear && pubYear && venueYear !== pubYear) {
+    return `arXiv ${base}`
+  }
+  return base
+}
+
 const formatCitationDate = date => {
   const parts = parseDateParts(date)
   if (!parts) return ""
@@ -45,5 +59,6 @@ module.exports = {
   parsePubDate,
   getPubYear,
   formatPubMonthYear,
+  formatPubDateLabel,
   formatCitationDate,
 }
